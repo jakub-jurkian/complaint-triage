@@ -1,0 +1,133 @@
+# Plan
+
+Stages of the project. The agent reads this file before every session, works on one stage at a time, and updates the checkboxes and status in the same commit as the code.
+
+- **Status:** `todo` · `in progress` · `done`
+- **Owner:** Tomasz = data, rules, CI, slides · Jakub = AI, error handling, evaluation, video · Both = shared stage
+- Stages 2–3 (Tomasz) and 4 (Jakub) can run in parallel sessions on separate branches, because the shared contracts are defined in stage 1.
+
+| Milestone | Stages | Target |
+|---|---|---|
+| Setup and skeleton | 0–1 | X Dec 2026 |
+| Data, rules, AI | 2–4 | X Dec 2026 |
+| Pipeline and quality | 5–6 | X Dec 2026 |
+| Materials | 7 | X Dec 2026 |
+| Final version | – | 13 Dec 2026 |
+
+---
+
+## Stage 0 — Repository and steering files
+
+**Owner:** Both · **Status:** done
+
+- [x] `CLAUDE.md` with stack, commands, conventions and "do not" rules
+- [x] `docs/PLAN.md` with stages, owners and acceptance criteria
+- [x] `.gitignore` (including `.env`), `.env.example` without values, `.gitattributes` (LF for shell scripts)
+- [x] README stub linking to `docs/PROJECT.md`
+- [x] Git conventions (branches, commits, pull requests) in `CLAUDE.md` and a pull request template
+- [x] Package layout, configuration property names, definition of done and a Lessons section in `CLAUDE.md`
+- [x] Both authors reviewed and accepted `CLAUDE.md` and this plan
+- [x] Local git repository with the first commit
+- [x] Public GitHub repository created and pushed
+
+## Stage 1 — Project skeleton and shared contracts
+
+**Owner:** Both · **Status:** todo
+
+- [ ] Spring Boot project with Maven wrapper; Java 25; versions of Spring Boot, Spring AI and springdoc checked for compatibility and pinned
+- [ ] `mvnw` committed with LF line endings and the executable bit; verified to run on Linux
+- [ ] Shared contracts as records and enums, without logic: `Category`, `Urgency`, `Language`, `TriageResult`, `OrderFacts`, `Route`, `Decision`, `TicketStatus` (fields as in `docs/PROJECT.md`, packages as in `CLAUDE.md`), including the fixed fallback constant `TriageResult.FALLBACK` (`OTHER`, `NORMAL`, no legal threat)
+- [ ] PostgreSQL in `docker-compose.yml` with `extra_hosts: host.docker.internal:host-gateway` for the app and `.env` as an optional env file; `Dockerfile` for the application
+- [ ] Flyway configured with a first migration: the `tickets` table with request and decision columns
+- [ ] `TriageProperties` with the property names from `CLAUDE.md`; Ollama base URL and model name from environment variables; Spring AI retry and the model client timeout configured explicitly
+- [ ] `docker compose up` starts the database and the application without a `.env` file, and the application connects to the database
+- [ ] Surefire runs `*Test`, Failsafe runs `*IT`; both exclude the `llm` tag by default
+- [ ] Testcontainers set up; one `*IT` test starts the context against PostgreSQL
+- [ ] Hook in `.claude/settings.json` runs the unit tests when the agent finishes a turn, only if files under `src/` changed
+- [ ] GitHub Actions workflow runs `./mvnw verify` on push and pull request
+
+## Stage 2 — Olist data
+
+**Owner:** Tomasz · **Status:** todo
+
+- [ ] Clock date chosen so that many orders are still in transit on that day; recorded in configuration; `ClockConfig` starts the clock at that date and keeps it running
+- [ ] Subset of five Olist files (orders, customers, order items, payments, reviews) from the months around the clock date, without canceled and unavailable orders, under 10 MB in total, as application resources, with referential integrity and attribution
+- [ ] Flyway Java migration loads them with `COPY ... FROM STDIN`
+- [ ] Distribution of `payment_value` analysed; high-value threshold in BRL chosen and set as a configuration property
+- [ ] `OrderFacts` query with `JdbcClient`, computed relative to the clock and not from `order_status`: order value, delivered, estimated delivery date, delay in days, number of earlier complaints (`tickets` by `customer_unique_id`)
+- [ ] Orders purchased after the clock date are treated as unknown
+- [ ] Integration tests: an order delivered before the clock date, one delivered after it (in transit today), a late one and one purchased after it return correct facts; an unknown `orderId` returns nothing
+
+## Stage 3 — Decision rules and reply templates
+
+**Owner:** Tomasz · **Status:** todo
+
+- [ ] Unit tests written first for all example decisions in `docs/PROJECT.md`, including the delivered-order case and both fallback cases, and for rule order (e.g. legal threat on a high-value order goes to team lead)
+- [ ] `DecisionRules` implements the ordered rule table and the priority rule; it returns the route, priority and a justification
+- [ ] Automatic-reply templates in Polish, English and Portuguese, filled with the estimated delivery date; English when the language is unsure
+- [ ] Demo seed: two earlier tickets for one customer, marked as demonstration data
+- [ ] One order id per example case selected for the README and the demo, a different order (and customer) for each case so the cases do not affect each other
+- [ ] Full unit coverage of `DecisionRules`
+
+## Stage 4 — AI classification
+
+**Owner:** Jakub · **Status:** todo
+
+- [ ] Spring AI with Ollama; model chosen (small, JSON output, tested on Polish, English and Portuguese messages); read timeout measured and set; model kept loaded between requests (`keep_alive`); documented in the README
+- [ ] Classification prompt with the complaint in a delimited block; only the message text is sent
+- [ ] `TriageResult` (category, urgency, legal threat, language, summary) returned through `.entity(TriageResult.class)`
+- [ ] `TriageValidator` and the validation loop: malformed output retried at most twice, then fallback; a transport failure after Spring AI retry goes straight to fallback
+- [ ] `chaos` profile: stub model client returning invalid output; the same stub used in unit tests
+- [ ] Unit tests on the stub: valid output, malformed then valid, always malformed leads to fallback
+- [ ] `@Tag("llm")` test: a real low-score Olist review is classified into a valid category; how to run it is in the README
+
+## Stage 5 — End-to-end pipeline
+
+**Owner:** Both · **Status:** todo
+
+- [ ] `TicketService` calling the seven step classes in order: `OrderFactsQuery`, `TicketIntake`, `TriageClassifier`, `TriageValidator`, `DecisionRules`, `ReplyWriter`, `DecisionRecorder`
+- [ ] `POST /tickets {orderId, message}` with request validation; unknown order returns `404` and nothing is stored
+- [ ] Response contains ticket id, status, route, priority, category, summary, reply and justification
+- [ ] Reply step: template for the automatic-reply route; AI draft for other routes (delimited complaint, aggregated facts and route, language of the message, no promises beyond the facts)
+- [ ] Fallback routes through `DecisionRules` with the fallback classification, stores status `FALLBACK` without a reply, and alerts
+- [ ] Draft failure keeps the route and stores the ticket without a draft
+- [ ] Decision and justification persisted in one short transaction; model calls outside transactions
+- [ ] Discord alert after persisting for team-lead, senior-agent and fallback cases, with a short timeout; its failure is caught; without a webhook alerts are only logged
+- [ ] Integration test: a ticket goes through end to end on the stub model; an unreachable Discord does not block persisting
+
+## Stage 6 — Quality
+
+**Owner:** Tomasz: CI · Jakub: evaluation · **Status:** todo
+
+- [ ] Swagger UI available and the main scenarios runnable from it with the demo order ids
+- [ ] CI green on the main branch
+- [ ] Optional: 30–50 Olist reviews labelled by hand (category, legal threat) before the run; classification accuracy recorded for the risks slide
+
+## Stage 7 — Materials
+
+**Owner:** Tomasz: slides · Jakub: video · **Status:** todo
+
+- [ ] README: prerequisites (Docker, Ollama and the model), how to run, demo order ids for each example case, how to reset the demo data (`docker compose down -v`), how to run `llm` tests, pipeline diagram, design decisions, out-of-scope extensions, Olist licence and attribution
+- [ ] Slides in the repository: problem and pipeline steps; risks and bottlenecks of AI
+- [ ] Demo video (2–3 min) on YouTube: a correct ticket end to end, then a failure with the `chaos` profile
+- [ ] Submission form sent with links to the repository and the video
+
+---
+
+## Decisions
+
+Decisions taken during the project, newest last. Record each one in the same commit as the change it affects; the README and slides are written from this list.
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-04 | Local model through Ollama by default; cloud model only by configuration | No API keys, no customer data leaves the machine |
+| 2026-12-04 | Olist subset committed to the repository | No manual download; the CC BY-NC-SA licence allows it with attribution |
+| 2026-12-04 | Routing and priority only in `DecisionRules`; the model never decides | Deterministic, testable, resistant to prompt injection |
+| 2026-12-04 | Automatic replies from code templates; model drafts only for routes handled by people | Model-written text never reaches a customer unreviewed |
+| 2026-12-04 | Fallback still runs `DecisionRules` on facts | Repeated complaints and high-value orders are escalated even when the AI is down |
+| 2026-12-04 | Order facts are read before the ticket is stored | `404` before storing; the current ticket is not counted as an earlier complaint |
+| 2026-12-04 | One `tickets` table; Olist read through `JdbcClient` only | Less code; Olist is read-only |
+| 2026-12-04 | Application clock starts at the clock date and keeps running; tests use a fixed clock | "Today" stays inside the dataset period while ticket timestamps still differ |
+| 2026-12-04 | No `LICENSE` file for the code | Not needed for a course project; the Olist attribution is in the README |
+| 2026-12-05 | Tomasz owns data, rules, CI and slides; Jakub owns AI, error handling, evaluation and video | Agreed by both authors when accepting the plan |
+| 2026-12-05 | Public repository `jakub-jurkian/complaint-triage` | Required for submission; both authors work on it |
