@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: complaint-triage
+  datasource:
+    url: jdbc:postgresql://localhost:5432/triage
+    username: triage
+    password: triage
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  http:
+    clients:
+      connect-timeout: 2s
+      # Provisional; measured for the chosen model in stage 4
+      read-timeout: 60s
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          # Provisional; the model is chosen in stage 4
+          model: ${OLLAMA_MODEL:qwen3:4b}
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 500ms
+        multiplier: 2
+        max-interval: 1s
+
+triage:
+  late-days-high-priority: 7
+  alert:
+    discord-webhook-url: ${DISCORD_WEBHOOK_URL:}
+    timeout: 3s
