@@ -32,7 +32,7 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 1 — Project skeleton and shared contracts
 
-**Owner:** Both · **Status:** in progress
+**Owner:** Both · **Status:** done
 
 - [x] Spring Boot project with Maven wrapper; Java 25; versions of Spring Boot, Spring AI and springdoc checked for compatibility and pinned
 - [x] `mvnw` committed with LF line endings and the executable bit; verified to run on Linux
@@ -44,7 +44,7 @@ Stages of the project. The agent reads this file before every session, works on 
 - [x] Surefire runs `*Test`, Failsafe runs `*IT`; both exclude the `llm` tag by default
 - [x] Testcontainers set up; one `*IT` test starts the context against PostgreSQL
 - [x] Hook in `.claude/settings.json` runs the unit tests when the agent finishes a turn, only if files under `src/` changed
-- [ ] GitHub Actions workflow runs `./mvnw verify` on push and pull request
+- [x] GitHub Actions workflow runs `./mvnw verify` on push and pull request
 
 ## Stage 2 — Olist data
 
@@ -142,3 +142,5 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-07 | Ticket id is a `bigint` identity | Simplest key; no need for ids generated outside the database |
 | 2026-12-07 | Migration versions reserved: `V1` tickets, `V2` Olist (stage 2), `V3` demo seed (stage 3) | Branches built in parallel do not collide on Flyway versions |
 | 2026-12-07 | The database port is not published by Docker Compose | The application reaches it on the Compose network; avoids clashes with other local databases |
+| 2026-12-07 | Unit-test hook keys on a hash of the contents of `src/`, stored with `git rev-parse --git-path`, and records it only after green tests | Works in worktrees, ignores commits, and reports a red build again on the next turn without looping within one turn |
+| 2026-12-07 | CI runs on push to `main` and on pull requests | A push to a branch with an open PR does not run CI twice |

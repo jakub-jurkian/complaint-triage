@@ -6,7 +6,7 @@ The project is in development. See [docs/PROJECT.md](docs/PROJECT.md) for the fu
 
 ## Run
 
-Prerequisites: Docker; for development also JDK 25 (`JAVA_HOME` must point to it).
+Prerequisites: Docker and [Ollama](https://ollama.com) running on the host with the model pulled (see `spring.ai.ollama.chat.options.model`; the application starts without it, but classification needs it); for development also JDK 25 (`JAVA_HOME` must point to it).
 
 | Task | Command |
 |---|---|
