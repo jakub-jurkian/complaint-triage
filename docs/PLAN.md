@@ -32,19 +32,19 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 1 — Project skeleton and shared contracts
 
-**Owner:** Both · **Status:** todo
+**Owner:** Both · **Status:** done
 
-- [ ] Spring Boot project with Maven wrapper; Java 25; versions of Spring Boot, Spring AI and springdoc checked for compatibility and pinned
-- [ ] `mvnw` committed with LF line endings and the executable bit; verified to run on Linux
-- [ ] Shared contracts as records and enums, without logic: `Category`, `Urgency`, `Language`, `TriageResult`, `OrderFacts`, `Route`, `Decision`, `TicketStatus` (fields as in `docs/PROJECT.md`, packages as in `CLAUDE.md`), including the fixed fallback constant `TriageResult.FALLBACK` (`OTHER`, `NORMAL`, no legal threat)
-- [ ] PostgreSQL in `docker-compose.yml` with `extra_hosts: host.docker.internal:host-gateway` for the app and `.env` as an optional env file; `Dockerfile` for the application
-- [ ] Flyway configured with a first migration: the `tickets` table with request and decision columns
-- [ ] `TriageProperties` with the property names from `CLAUDE.md`; Ollama base URL and model name from environment variables; Spring AI retry and the model client timeout configured explicitly
-- [ ] `docker compose up` starts the database and the application without a `.env` file, and the application connects to the database
-- [ ] Surefire runs `*Test`, Failsafe runs `*IT`; both exclude the `llm` tag by default
-- [ ] Testcontainers set up; one `*IT` test starts the context against PostgreSQL
-- [ ] Hook in `.claude/settings.json` runs the unit tests when the agent finishes a turn, only if files under `src/` changed
-- [ ] GitHub Actions workflow runs `./mvnw verify` on push and pull request
+- [x] Spring Boot project with Maven wrapper; Java 25; versions of Spring Boot, Spring AI and springdoc checked for compatibility and pinned
+- [x] `mvnw` committed with LF line endings and the executable bit; verified to run on Linux
+- [x] Shared contracts as records and enums, without logic: `Category`, `Urgency`, `Language`, `TriageResult`, `OrderFacts`, `Route`, `Decision`, `TicketStatus` (fields as in `docs/PROJECT.md`, packages as in `CLAUDE.md`), including the fixed fallback constant `TriageResult.FALLBACK` (`OTHER`, `NORMAL`, no legal threat)
+- [x] PostgreSQL in `docker-compose.yml` with `extra_hosts: host.docker.internal:host-gateway` for the app and `.env` as an optional env file; `Dockerfile` for the application
+- [x] Flyway configured with a first migration: the `tickets` table with request and decision columns
+- [x] `TriageProperties` with the property names from `CLAUDE.md`; Ollama base URL and model name from environment variables; Spring AI retry and the model client timeout configured explicitly
+- [x] `docker compose up` starts the database and the application without a `.env` file, and the application connects to the database
+- [x] Surefire runs `*Test`, Failsafe runs `*IT`; both exclude the `llm` tag by default
+- [x] Testcontainers set up; one `*IT` test starts the context against PostgreSQL
+- [x] Hook in `.claude/settings.json` runs the unit tests when the agent finishes a turn, only if files under `src/` changed
+- [x] GitHub Actions workflow runs `./mvnw verify` on push and pull request
 
 ## Stage 2 — Olist data
 
@@ -131,3 +131,16 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-04 | No `LICENSE` file for the code | Not needed for a course project; the Olist attribution is in the README |
 | 2026-12-05 | Tomasz owns data, rules, CI and slides; Jakub owns AI, error handling, evaluation and video | Agreed by both authors when accepting the plan |
 | 2026-12-05 | Public repository `jakub-jurkian/complaint-triage` | Required for submission; both authors work on it |
+| 2026-12-07 | Spring Boot 4.2.0, Spring AI 2.1.0, springdoc 3.2.1, PostgreSQL 18, Maven 3.9.16 | Latest GA releases; Spring AI 2.1 is built on Boot 4.2 and springdoc 3.2.1 on Boot 4.2.0; Boot 4.2 supports Java 25 |
+| 2026-12-07 | Model read timeout set with `spring.http.clients.read-timeout` (60 s for now) | Standard Boot 4.2 property (`spring.http.client.*` is deprecated); the Ollama client uses Boot's `RestClient.Builder`; value measured in stage 4 |
+| 2026-12-07 | Spring AI retry: 2 attempts, backoff 500 ms ×2, at most 1 s | Defaults are 10 attempts with a 2 s ×5 backoff, which can wait for minutes |
+| 2026-12-07 | Provisional model `qwen3:4b` as the `OLLAMA_MODEL` default | Placeholder so the application starts; the model is chosen in stage 4 |
+| 2026-12-07 | All stack dependencies added in stage 1 | Parallel branches of stages 2–4 do not need to edit `pom.xml` |
+| 2026-12-07 | `OrderFacts` holds exactly the five facts of `docs/PROJECT.md`; earlier complaints are counted by joining `tickets.order_id` to Olist orders and customers | `tickets` holds only the request and the decision, without customer identifiers |
+| 2026-12-07 | `TriageResult.legalThreat` is a `Boolean` | The validator can detect a missing value instead of reading it as `false` |
+| 2026-12-07 | `TriageResult.FALLBACK` uses language `EN` and no summary | English when unsure; the model returned nothing to summarise |
+| 2026-12-07 | Ticket id is a `bigint` identity | Simplest key; no need for ids generated outside the database |
+| 2026-12-07 | Migration versions reserved: `V1` tickets, `V2` Olist (stage 2), `V3` demo seed (stage 3) | Branches built in parallel do not collide on Flyway versions |
+| 2026-12-07 | The database port is not published by Docker Compose | The application reaches it on the Compose network; avoids clashes with other local databases |
+| 2026-12-07 | Unit-test hook keys on a hash of the contents of `src/`, stored with `git rev-parse --git-path`, and records it only after green tests | Works in worktrees, ignores commits, and reports a red build again on the next turn without looping within one turn |
+| 2026-12-07 | CI runs on push to `main` and on pull requests | A push to a branch with an open PR does not run CI twice |
