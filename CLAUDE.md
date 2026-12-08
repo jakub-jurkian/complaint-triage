@@ -62,7 +62,7 @@ Spring AI keeps its own standard properties:
 |---|---|
 | `spring.ai.ollama.base-url` | `${OLLAMA_BASE_URL:http://localhost:11434}`; Docker Compose sets `http://host.docker.internal:11434` |
 | `spring.ai.ollama.chat.options.model` | `${OLLAMA_MODEL:<chosen in stage 4>}` |
-| `spring.ai.retry.max-attempts` | `2`, with a short backoff (`spring.ai.retry.backoff.*`) |
+| `spring.ai.retry.max-attempts` | `1`, with a short backoff (`spring.ai.retry.backoff.*`); the value counts retries, so 2 attempts in total |
 | HTTP client read timeout | Spring Boot's standard property for the pinned version, verified in stage 1; value measured in stage 4 |
 
 Profiles: the default profile uses the real model; `chaos` replaces it with the stub. No other profiles.

@@ -1,0 +1,5 @@
+# Failure demo: the Ollama model is switched off and replaced by StubChatModel, which returns invalid output
+spring:
+  ai:
+    model:
+      chat: none

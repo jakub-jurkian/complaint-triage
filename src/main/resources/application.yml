@@ -12,17 +12,20 @@ spring:
   http:
     clients:
       connect-timeout: 2s
-      # Provisional; measured for the chosen model in stage 4
-      read-timeout: 60s
+      # About twice the slowest measured classification of gemma3:4b on CPU (14.5 s), see the README
+      read-timeout: 30s
   ai:
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       chat:
         options:
-          # Provisional; the model is chosen in stage 4
-          model: ${OLLAMA_MODEL:qwen3:4b}
+          model: ${OLLAMA_MODEL:gemma3:4b}
+          temperature: 0.0
+          # Keeps the model in memory between requests, so only the first one pays the load time
+          keep-alive: 30m
     retry:
-      max-attempts: 2
+      # Number of retries, not attempts: 1 means 2 calls in total
+      max-attempts: 1
       backoff:
         initial-interval: 500ms
         multiplier: 2
