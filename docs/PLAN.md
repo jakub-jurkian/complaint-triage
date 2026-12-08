@@ -71,14 +71,14 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 4 — AI classification
 
-**Owner:** Jakub · **Status:** todo
+**Owner:** Jakub · **Status:** in progress
 
-- [ ] Spring AI with Ollama; model chosen (small, JSON output, tested on Polish, English and Portuguese messages); read timeout measured and set; model kept loaded between requests (`keep_alive`); documented in the README
-- [ ] Classification prompt with the complaint in a delimited block; only the message text is sent
-- [ ] `TriageResult` (category, urgency, legal threat, language, summary) returned through `.entity(TriageResult.class)`
-- [ ] `TriageValidator` and the validation loop: malformed output retried at most twice, then fallback; a transport failure after Spring AI retry goes straight to fallback
-- [ ] `chaos` profile: stub model client returning invalid output; the same stub used in unit tests
-- [ ] Unit tests on the stub: valid output, malformed then valid, always malformed leads to fallback
+- [x] Spring AI with Ollama; model chosen (small, JSON output, tested on Polish, English and Portuguese messages); read timeout measured and set; model kept loaded between requests (`keep_alive`); documented in the README
+- [x] Classification prompt with the complaint in a delimited block; only the message text is sent
+- [x] `TriageResult` (category, urgency, legal threat, language, summary) returned through `.entity(TriageResult.class)`
+- [x] `TriageValidator` and the validation loop: malformed output retried at most twice, then fallback; a transport failure after Spring AI retry goes straight to fallback
+- [x] `chaos` profile: stub model client returning invalid output; the same stub used in unit tests
+- [x] Unit tests on the stub: valid output, malformed then valid, always malformed leads to fallback
 - [ ] `@Tag("llm")` test: a real low-score Olist review is classified into a valid category; how to run it is in the README
 
 ## Stage 5 — End-to-end pipeline
@@ -144,3 +144,11 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-07 | The database port is not published by Docker Compose | The application reaches it on the Compose network; avoids clashes with other local databases |
 | 2026-12-07 | Unit-test hook keys on a hash of the contents of `src/`, stored with `git rev-parse --git-path`, and records it only after green tests | Works in worktrees, ignores commits, and reports a red build again on the next turn without looping within one turn |
 | 2026-12-07 | CI runs on push to `main` and on pull requests | A push to a branch with an open PR does not run CI twice |
+| 2026-12-08 | Model `gemma3:4b`, temperature 0, `keep-alive` 30 min | Best of four small models on nine PL/EN/PT complaints (9/9 correct); measurements in the README |
+| 2026-12-08 | Model read timeout 30 s | About twice the slowest measured classification (14.5 s) on a CPU without a dedicated GPU |
+| 2026-12-08 | Structured output through Ollama's `format` (`useProviderStructuredOutput()`) | The model is constrained to the JSON schema of `TriageResult`, so small models keep to the enums |
+| 2026-12-08 | `TriageValidator` owns the validation loop and calls `TriageClassifier` (one model call) up to 3 times; `TicketService` calls the validator for steps 3–4 and gets an empty result for the fallback | One place decides retry or fallback; the contracts stay unchanged |
+| 2026-12-08 | Malformed output is a Jackson `JacksonException` or a missing field or summary; any other exception from the call means the model is unavailable and goes straight to fallback | Spring AI rethrows the original transport exception after its own retry |
+| 2026-12-08 | `chaos` profile sets `spring.ai.model.chat: none` and registers `StubChatModel` | Only one `ChatModel` bean exists, without a demo flag in production code |
+| 2026-12-08 | Complaint tags inside the message are removed before it is placed in the `<complaint>` block | A message cannot close the delimited block and add instructions after it |
+| 2026-12-08 | `spring.ai.retry.max-attempts: 1` (corrects the stage 1 value `2`) | In Spring AI 2.1 the value is the number of retries (`RetryPolicy.maxRetries`), so `1` gives the intended 2 attempts; an unreachable model now waits at most about 61 s (2 × 30 s timeout + 500 ms backoff) |
