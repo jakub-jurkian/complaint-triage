@@ -71,7 +71,7 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 4 — AI classification
 
-**Owner:** Jakub · **Status:** in progress
+**Owner:** Jakub · **Status:** done
 
 - [x] Spring AI with Ollama; model chosen (small, JSON output, tested on Polish, English and Portuguese messages); read timeout measured and set; model kept loaded between requests (`keep_alive`); documented in the README
 - [x] Classification prompt with the complaint in a delimited block; only the message text is sent
@@ -79,7 +79,7 @@ Stages of the project. The agent reads this file before every session, works on 
 - [x] `TriageValidator` and the validation loop: malformed output retried at most twice, then fallback; a transport failure after Spring AI retry goes straight to fallback
 - [x] `chaos` profile: stub model client returning invalid output; the same stub used in unit tests
 - [x] Unit tests on the stub: valid output, malformed then valid, always malformed leads to fallback
-- [ ] `@Tag("llm")` test: a real low-score Olist review is classified into a valid category; how to run it is in the README
+- [x] `@Tag("llm")` test: a real low-score Olist review is classified into a valid category; how to run it is in the README
 
 ## Stage 5 — End-to-end pipeline
 
@@ -168,3 +168,4 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-09 | Demo seed `V3` marks its two tickets with `[DEMO]` in the message and a justification saying it is demonstration data | No extra column; `docker compose down -v` resets the demo |
 | 2026-12-09 | Both fallback-with-history and legal-threat demo cases use the seeded customer | The plan seeds one customer; the route stays team lead even after more tickets, and the fallback demo runs in the `chaos` profile after a reset |
 | 2026-12-09 | Full coverage of `DecisionRules` checked once with JaCoCo from the command line (36/36 lines, 34/34 branches), without a build plugin | No dependency the stage does not need |
+| 2026-12-09 | The `llm` test reads Olist review `c54629f4…` (score 1, Portuguese, product not received) from the loaded subset by its id | A real review from the dataset rather than a copy in the test; the expected category, language and legal threat are unambiguous |
