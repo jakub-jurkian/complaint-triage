@@ -2,7 +2,9 @@ package com.complainttriage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +29,9 @@ class ComplaintTriageApplicationIT {
     @Autowired
     TriageProperties properties;
 
+    @Autowired
+    Clock clock;
+
     @Test
     void flywayCreatesTicketsTable() {
         Integer tables = jdbc.sql("select count(*) from information_schema.tables where table_name = 'tickets'")
@@ -41,5 +46,10 @@ class ComplaintTriageApplicationIT {
         assertThat(properties.lateDaysHighPriority()).isEqualTo(7);
         assertThat(properties.alert().timeout()).isEqualTo(Duration.ofSeconds(3));
         assertThat(properties.alert().discordWebhookUrl()).isEmpty();
+    }
+
+    @Test
+    void clockStartsAtTheClockDate() {
+        assertThat(LocalDate.now(clock)).isEqualTo(LocalDate.of(2018, 4, 1));
     }
 }
