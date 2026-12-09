@@ -34,4 +34,8 @@ Four small models were compared on nine complaints, three each in Polish, Englis
 
 The model read timeout (`spring.http.clients.read-timeout`) is 30 s, about twice the slowest classification of `gemma3:4b`.
 
+## Data
+
+The service runs on a subset of the Olist dataset in [`src/main/resources/olist/`](src/main/resources/olist/README.md): 13,538 orders purchased from 2018-02-15 to 2018-04-14, loaded by Flyway at start-up. The application clock starts at 2018-04-01 (`triage.clock-date`), when many of these orders are still in transit; orders purchased later are unknown. Orders above 1000 BRL (`triage.high-value-threshold`) count as high value.
+
 Data: *Brazilian E-Commerce Public Dataset by Olist*, Kaggle, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

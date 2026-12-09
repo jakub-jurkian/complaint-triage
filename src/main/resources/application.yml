@@ -32,6 +32,10 @@ spring:
         max-interval: 1s
 
 triage:
+  # Many Olist orders are in transit on this day (see docs/PLAN.md, Decisions)
+  clock-date: 2018-04-01
+  # BRL; about the top 1% of order values in the subset
+  high-value-threshold: 1000
   late-days-high-priority: 7
   alert:
     discord-webhook-url: ${DISCORD_WEBHOOK_URL:}
