@@ -60,14 +60,14 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 3 — Decision rules and reply templates
 
-**Owner:** Tomasz · **Status:** todo
+**Owner:** Tomasz · **Status:** done
 
-- [ ] Unit tests written first for all example decisions in `docs/PROJECT.md`, including the delivered-order case and both fallback cases, and for rule order (e.g. legal threat on a high-value order goes to team lead)
-- [ ] `DecisionRules` implements the ordered rule table and the priority rule; it returns the route, priority and a justification
-- [ ] Automatic-reply templates in Polish, English and Portuguese, filled with the estimated delivery date; English when the language is unsure
-- [ ] Demo seed: two earlier tickets for one customer, marked as demonstration data
-- [ ] One order id per example case selected for the README and the demo, a different order (and customer) for each case so the cases do not affect each other
-- [ ] Full unit coverage of `DecisionRules`
+- [x] Unit tests written first for all example decisions in `docs/PROJECT.md`, including the delivered-order case and both fallback cases, and for rule order (e.g. legal threat on a high-value order goes to team lead)
+- [x] `DecisionRules` implements the ordered rule table and the priority rule; it returns the route, priority and a justification
+- [x] Automatic-reply templates in Polish, English and Portuguese, filled with the estimated delivery date; English when the language is unsure
+- [x] Demo seed: two earlier tickets for one customer, marked as demonstration data
+- [x] One order id per example case selected for the README and the demo, a different order (and customer) for each case so the cases do not affect each other
+- [x] Full unit coverage of `DecisionRules`
 
 ## Stage 4 — AI classification
 
@@ -162,3 +162,9 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-08 | Clock in UTC; an order purchased on the clock date is known, one purchased later is unknown | The same "today" on every machine and container |
 | 2026-12-08 | CSV files are stored byte for byte (`*.csv -text` in `.gitattributes`) | Line breaks inside review comments stay unchanged, and `COPY` reads the same bytes on Windows and Linux |
 | 2026-12-08 | Subset script in `docs/olist-subset.py` | The subset can be rebuilt and reviewed |
+| 2026-12-09 | "Not late" means `delayDays <= 0`; "above the threshold" means `>`; "more than 7 days late" means `delayDays > 7` | An order due today still gets the automatic reply; a value equal to the threshold is not high value |
+| 2026-12-09 | Justifications are written in English and name the facts behind the route and a raised priority | They are read by employees and stored for audit; the route never depends on them |
+| 2026-12-09 | Reply templates: Brazilian Portuguese (as Olist), dates `dd.MM.yyyy` (PL), `dd/MM/yyyy` (PT), `d MMMM yyyy` (EN) | The usual date format of each language; the template mentions only the estimated date |
+| 2026-12-09 | Demo seed `V3` marks its two tickets with `[DEMO]` in the message and a justification saying it is demonstration data | No extra column; `docker compose down -v` resets the demo |
+| 2026-12-09 | Both fallback-with-history and legal-threat demo cases use the seeded customer | The plan seeds one customer; the route stays team lead even after more tickets, and the fallback demo runs in the `chaos` profile after a reset |
+| 2026-12-09 | Full coverage of `DecisionRules` checked once with JaCoCo from the command line (36/36 lines, 34/34 branches), without a build plugin | No dependency the stage does not need |

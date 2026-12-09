@@ -34,6 +34,20 @@ Four small models were compared on nine complaints, three each in Polish, Englis
 
 The model read timeout (`spring.http.clients.read-timeout`) is 30 s, about twice the slowest classification of `gemma3:4b`.
 
+## Demo orders
+
+One order per example decision of [docs/PROJECT.md](docs/PROJECT.md), each from a different customer; facts on the clock date 2018-04-01. Customer `000e63d3…` has two earlier complaints from the demo seed (`V3__demo_seed.sql`, marked `[DEMO]`). Every submitted ticket counts as an earlier complaint for later ones, so reset the data with `docker compose down -v` before repeating the demo.
+
+| Message | `orderId` | Facts | Expected route |
+|---|---|---|---|
+| "Where is my parcel?" | `05b45bd050b8c16805abca656246149b` | in transit, due in 2 days | automatic reply with the estimated date |
+| "Where is my parcel?" | `0005a1a1728c9d785b8e2b08b904576c` | delivered 3 days ago | agent (possible lost parcel) |
+| "A week has passed and nothing!!!" | `05095322e4f3619255e9450335966c33` | 9 days late | agent, priority `HIGH` |
+| "It arrived damaged, I want a refund" | `833aeeba583417aa644a7c311e6b5bd8` | 2,384.50 BRL | senior agent |
+| "Third time the same, I'm going to the ombudsman" | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | team lead, priority `HIGH` |
+| any message, `chaos` profile | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | fallback: team lead, alert |
+| any message, `chaos` profile | `00229e4e43f7a7e0b9dd819ad43268d3` | ordinary order in transit | fallback: agent, alert |
+
 ## Data
 
 The service runs on a subset of the Olist dataset in [`src/main/resources/olist/`](src/main/resources/olist/README.md): 13,538 orders purchased from 2018-02-15 to 2018-04-14, loaded by Flyway at start-up. The application clock starts at 2018-04-01 (`triage.clock-date`), when many of these orders are still in transit; orders purchased later are unknown. Orders above 1000 BRL (`triage.high-value-threshold`) count as high value.
