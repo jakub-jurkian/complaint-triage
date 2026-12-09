@@ -48,15 +48,15 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 2 — Olist data
 
-**Owner:** Tomasz · **Status:** todo
+**Owner:** Tomasz · **Status:** done
 
-- [ ] Clock date chosen so that many orders are still in transit on that day; recorded in configuration; `ClockConfig` starts the clock at that date and keeps it running
-- [ ] Subset of five Olist files (orders, customers, order items, payments, reviews) from the months around the clock date, without canceled and unavailable orders, under 10 MB in total, as application resources, with referential integrity and attribution
-- [ ] Flyway Java migration loads them with `COPY ... FROM STDIN`
-- [ ] Distribution of `payment_value` analysed; high-value threshold in BRL chosen and set as a configuration property
-- [ ] `OrderFacts` query with `JdbcClient`, computed relative to the clock and not from `order_status`: order value, delivered, estimated delivery date, delay in days, number of earlier complaints (`tickets` by `customer_unique_id`)
-- [ ] Orders purchased after the clock date are treated as unknown
-- [ ] Integration tests: an order delivered before the clock date, one delivered after it (in transit today), a late one and one purchased after it return correct facts; an unknown `orderId` returns nothing
+- [x] Clock date chosen so that many orders are still in transit on that day; recorded in configuration; `ClockConfig` starts the clock at that date and keeps it running
+- [x] Subset of five Olist files (orders, customers, order items, payments, reviews) from the months around the clock date, without canceled and unavailable orders, under 10 MB in total, as application resources, with referential integrity and attribution
+- [x] Flyway Java migration loads them with `COPY ... FROM STDIN`
+- [x] Distribution of `payment_value` analysed; high-value threshold in BRL chosen and set as a configuration property
+- [x] `OrderFacts` query with `JdbcClient`, computed relative to the clock and not from `order_status`: order value, delivered, estimated delivery date, delay in days, number of earlier complaints (`tickets` by `customer_unique_id`)
+- [x] Orders purchased after the clock date are treated as unknown
+- [x] Integration tests: an order delivered before the clock date, one delivered after it (in transit today), a late one and one purchased after it return correct facts; an unknown `orderId` returns nothing
 
 ## Stage 3 — Decision rules and reply templates
 
@@ -152,3 +152,13 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-08 | `chaos` profile sets `spring.ai.model.chat: none` and registers `StubChatModel` | Only one `ChatModel` bean exists, without a demo flag in production code |
 | 2026-12-08 | Complaint tags inside the message are removed before it is placed in the `<complaint>` block | A message cannot close the delimited block and add instructions after it |
 | 2026-12-08 | `spring.ai.retry.max-attempts: 1` (corrects the stage 1 value `2`) | In Spring AI 2.1 the value is the number of retries (`RetryPolicy.maxRetries`), so `1` gives the intended 2 attempts; an unreachable model now waits at most about 61 s (2 × 30 s timeout + 500 ms backoff) |
+| 2026-12-08 | Clock date 2018-04-01 | Among dates twice a month from 2017-06 to 2018-08, one of the most orders in transit (3,852) and the most late orders in transit (652, of which 353 more than 7 days) |
+| 2026-12-08 | Subset: orders purchased 2018-02-15 to 2018-04-14, 13,538 orders, 8.0 MB | Largest window around the clock date under 10 MB; on the clock date 6,688 are delivered, 3,199 in transit on time, 592 late (295 more than 7 days) and 3,059 not purchased yet |
+| 2026-12-08 | Besides canceled and unavailable orders, orders without a delivery date or a payment are left out | Without a delivery date they would look endlessly late; without a payment there is no order value |
+| 2026-12-08 | High-value threshold 1000 BRL | Order value (sum of payments) in the subset: median 106, 95th percentile 463, 99th 1,028, maximum 4,175 BRL; 160 orders (1.2%) are above 1000 |
+| 2026-12-08 | Olist tables prefixed `olist_`, with every CSV column and foreign keys | `COPY` needs all columns; the foreign keys check referential integrity while loading |
+| 2026-12-08 | `V2__LoadOlist` is a Spring bean in `.order` | Spring Boot passes `JavaMigration` beans to Flyway, so no extra Flyway location is needed |
+| 2026-12-08 | PostgreSQL driver in compile scope | The migration uses the driver's `COPY` API (`PGConnection`) |
+| 2026-12-08 | Clock in UTC; an order purchased on the clock date is known, one purchased later is unknown | The same "today" on every machine and container |
+| 2026-12-08 | CSV files are stored byte for byte (`*.csv -text` in `.gitattributes`) | Line breaks inside review comments stay unchanged, and `COPY` reads the same bytes on Windows and Linux |
+| 2026-12-08 | Subset script in `docs/olist-subset.py` | The subset can be rebuilt and reviewed |
