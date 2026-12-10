@@ -34,6 +34,10 @@ Four small models were compared on nine complaints, three each in Polish, Englis
 
 The model read timeout (`spring.http.clients.read-timeout`) is 30 s, about twice the slowest classification of `gemma3:4b`.
 
+## Evaluation
+
+On 40 real Olist reviews labelled by hand before the run, `gemma3:4b` chose the right category for 38 (95%; 39 counting a second acceptable category for ambiguous reviews) and found 4 of 6 legal threats with no false alarms, with no fallback and 9.4 s per review on average. Both missed threats name Procon, Brazil's consumer protection agency, instead of describing legal action; they would reach an agent instead of the team lead. Details, errors and limits: [docs/evaluation/RESULTS.md](docs/evaluation/RESULTS.md). Rerun (Docker and Ollama, about 7 minutes): `./mvnw verify -Dtest.excluded.groups= -Dgroups=llm -Dit.test=ClassificationEvaluationLlmIT`.
+
 ## Demo orders
 
 One order per example decision of [docs/PROJECT.md](docs/PROJECT.md), each from a different customer; facts on the clock date 2018-04-01. Customer `000e63d3…` has two earlier complaints from the demo seed (`V3__demo_seed.sql`, marked `[DEMO]`). Every submitted ticket counts as an earlier complaint for later ones, so reset the data with `docker compose down -v` before repeating the demo.

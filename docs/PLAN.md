@@ -97,11 +97,11 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 6 — Quality
 
-**Owner:** Tomasz: CI · Jakub: evaluation · **Status:** todo
+**Owner:** Tomasz: CI · Jakub: evaluation · **Status:** in progress
 
 - [ ] Swagger UI available and the main scenarios runnable from it with the demo order ids
 - [ ] CI green on the main branch
-- [ ] Optional: 30–50 Olist reviews labelled by hand (category, legal threat) before the run; classification accuracy recorded for the risks slide
+- [x] Optional: 30–50 Olist reviews labelled by hand (category, legal threat) before the run; classification accuracy recorded for the risks slide
 
 ## Stage 7 — Materials
 
@@ -168,3 +168,8 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-09 | Demo seed `V3` marks its two tickets with `[DEMO]` in the message and a justification saying it is demonstration data | No extra column; `docker compose down -v` resets the demo |
 | 2026-12-09 | Both fallback-with-history and legal-threat demo cases use the seeded customer | The plan seeds one customer; the route stays team lead even after more tickets, and the fallback demo runs in the `chaos` profile after a reset |
 | 2026-12-09 | Full coverage of `DecisionRules` checked once with JaCoCo from the command line (36/36 lines, 34/34 branches), without a build plugin | No dependency the stage does not need |
+| 2026-12-10 | Evaluation on 40 Olist reviews (score 1–2 with a comment), drawn with a fixed seed and stratified by keyword hints (`docs/evaluation/select-reviews.py`), with 6 legal threats | Every category and enough threats to measure recall; the hints choose the sample, never the labels |
+| 2026-12-10 | Labels committed before the run; one main category, the problem wins over a refund request; Procon, a lawyer, court or a lawsuit count as a legal threat; strict and lenient accuracy (second acceptable category for 11 ambiguous reviews) | The history shows the labels were not adjusted to the results; the rule matches the example decision "damaged, I want a refund" → `DAMAGED` |
+| 2026-12-10 | Only the review message is classified, not its title | The API receives one message |
+| 2026-12-10 | The evaluation test asserts no accuracy threshold | Model output varies; a threshold would make the test flaky without telling more than the logged numbers |
+| 2026-12-10 | Result: category 38/40 strict, 39/40 lenient; legal threat 4/6, no false alarms; the prompt is not changed after the evaluation | Both misses name Procon; tuning the prompt on the same 40 reviews would inflate its own score (see `docs/evaluation/RESULTS.md`) |
