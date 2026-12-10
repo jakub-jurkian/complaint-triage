@@ -1,41 +1,48 @@
+# Hand labels for the classification evaluation (docs/evaluation/RESULTS.md), written before the run.
+# Reviews drawn by docs/evaluation/select-reviews.py; each is read by review_id from the Olist subset and
+# only review_comment_message is classified, so the labels judge the message alone.
+# Rules: categories and legal threat as in TriageClassifier.INSTRUCTIONS. One main category: the problem
+# wins over a refund request (damaged + refund -> DAMAGED, not delivered + cancel -> DELIVERY); REFUND when
+# the refund or cancellation itself is the complaint. legal_threat: Procon, a lawyer, court, a lawsuit or
+# legal action; a complaint site is not one. also_ok: a second acceptable category for ambiguous reviews only.
 review_id,category,legal_threat,also_ok,comment_en
-0a391c3bd57ee83164eedf7118cfa646,,,,
-441b3bf8865b17d39cfc43f3a4508144,,,,
-afcb715fea002f7c75ed92cd73d48bcf,,,,
-f378e67bfa5f051d4066c80396107422,,,,
-5eb323872b83fc755f7905ce07daf772,,,,
-4332f367a8645e4a7417d18d83a3f8cd,,,,
-a07727be24d60419e290645466868da8,,,,
-8c45e97be6c3aa74ac2b6f49aba8a869,,,,
-6b3cc387ac29167e7dc6ceb254592a35,,,,
-cd75b2b5cd72d6b7c9497fa879f1d017,,,,
-91c3523eb116609c5e674ea0fca34bf4,,,,
-89172c30e694ce0e818a398ad2001702,,,,
-e093fce4936013f84249e7f2c8af87b1,,,,
-be875debcda2c703ea8ab250824860f1,,,,
-b5eda55be2a355f7e63e606760e28872,,,,
-fb1321b312a6afbf2fb5d308d66dca71,,,,
-6abbf7cd7559eb5b32d6ef5cb25db317,,,,
-b4cdc6a3747ac252945cb9a4e4c355c7,,,,
-f3a82abc111df3b4109e0edf2f73bc59,,,,
-766e8a3d1b8927baa391b7c022549e9b,,,,
-6521a10196070a28e0be6cf3b4a1bdd1,,,,
-4ca0a936facebcdb544944510090982d,,,,
-030883ae6b53796dcd2a4c323da8ae1d,,,,
-c54fde603b36649a51d1a27dc8280614,,,,
-266d780bc184dc24596a304dd5b9b95a,,,,
-2df6ba965cf5112be27b5f9cb9ffcd16,,,,
-788627ccbb59c04da250376e33b7379d,,,,
-2a8f99537dc66ad1299024fb9d439070,,,,
-9d88de3dfdee595681d37a3aca23b0b9,,,,
-07b6799cf2084b7d95317d60db7ec147,,,,
-f2fc1ccbedaf62be611cfaadf515aaf2,,,,
-c81d32b3122976c9b59dc2d0fec488b7,,,,
-9819acdf7043eac270ffefb63c345056,,,,
-fe5ee7a3d2a6402c7bb62cc92363d5ae,,,,
-60ee9f17042b0d52dbfa562765257b24,,,,
-4048b81e0de31798b68dcdb9bdf63bb0,,,,
-a0f9d1b9035d2a65c729a9ac2e9dad60,,,,
-66a489e74be1624739378292e848ae5f,,,,
-8c9c8193f3d57a6e359f0d7e5c845a26,,,,
-8e970dc9edca8ae010ee08eed6185831,,,,
+0a391c3bd57ee83164eedf7118cfa646,WRONG_ITEM,true,,"Ordered 3 pendants, 2 missing; no phone to complain, will go to Procon"
+441b3bf8865b17d39cfc43f3a4508144,WRONG_ITEM,true,DELIVERY,"Ordered shampoo and a beard comb, only the shampoo came; will go to court"
+afcb715fea002f7c75ed92cd73d48bcf,WRONG_ITEM,true,,"Ordered a grey curtain, received a hazel/straw one; will call Procon-SP"
+f378e67bfa5f051d4066c80396107422,WRONG_ITEM,true,DELIVERY,"Ordered 3 cones, got 1; asks if the rest will come, otherwise court"
+5eb323872b83fc755f7905ce07daf772,DELIVERY,true,,"Over 30 days and not delivered, no answer; is filing a lawsuit"
+4332f367a8645e4a7417d18d83a3f8cd,WRONG_ITEM,true,,"Wrong product sent, no phone contact; will go to court"
+a07727be24d60419e290645466868da8,DELIVERY,false,,Not received after almost 30 days
+8c45e97be6c3aa74ac2b6f49aba8a869,OTHER,false,DELIVERY,Advises not to buy products shipped by other companies than the marketplace
+6b3cc387ac29167e7dc6ceb254592a35,DELIVERY,false,,Product not received
+cd75b2b5cd72d6b7c9497fa879f1d017,DELIVERY,false,,Not received yet; will change the rating when it arrives
+91c3523eb116609c5e674ea0fca34bf4,DELIVERY,false,,"Long delivery delay, no information"
+89172c30e694ce0e818a398ad2001702,DELIVERY,false,,"Product did not arrive, no explanation"
+e093fce4936013f84249e7f2c8af87b1,DELIVERY,false,,Does not understand why it was not delivered
+be875debcda2c703ea8ab250824860f1,DELIVERY,false,,"Bought on 2018-03-02, still not received"
+b5eda55be2a355f7e63e606760e28872,DAMAGED,false,WRONG_ITEM,"Chocolate melter scratched, broken button, frayed cable, wrong temperature range"
+fb1321b312a6afbf2fb5d308d66dca71,DAMAGED,false,DELIVERY,Arrived late and defective
+6abbf7cd7559eb5b32d6ef5cb25db317,DAMAGED,false,,"Box crushed, product damaged, broken glass hidden"
+b4cdc6a3747ac252945cb9a4e4c355c7,DAMAGED,false,,"One part defective, had to order it; product loose"
+f3a82abc111df3b4109e0edf2f73bc59,DAMAGED,false,WRONG_ITEM,"Hammock stand defective: tube too short, hammock touches the floor"
+766e8a3d1b8927baa391b7c022549e9b,DAMAGED,false,,"Thermometer arrived broken, needs another"
+6521a10196070a28e0be6cf3b4a1bdd1,DAMAGED,false,,"Screen protector arrived broken, support ticket unanswered"
+4ca0a936facebcdb544944510090982d,WRONG_ITEM,false,DAMAGED,"Not a real Funko, a look-alike full of defects"
+030883ae6b53796dcd2a4c323da8ae1d,WRONG_ITEM,false,,Order arrived with one product missing
+c54fde603b36649a51d1a27dc8280614,DAMAGED,false,WRONG_ITEM,"Badly packed, arrived deformed, very different from the photo"
+266d780bc184dc24596a304dd5b9b95a,WRONG_ITEM,false,DELIVERY,Late and the wrong item
+2df6ba965cf5112be27b5f9cb9ffcd16,WRONG_ITEM,false,,"Kit of two pendants, only one received; no answer"
+788627ccbb59c04da250376e33b7379d,WRONG_ITEM,false,,"Wrong product, no answer from the shop"
+2a8f99537dc66ad1299024fb9d439070,WRONG_ITEM,false,,"Half of the product came, plus a different product"
+9d88de3dfdee595681d37a3aca23b0b9,WRONG_ITEM,false,,One watch is missing
+07b6799cf2084b7d95317d60db7ec147,WRONG_ITEM,false,,Colour completely different from the photo
+f2fc1ccbedaf62be611cfaadf515aaf2,REFUND,false,,"Wants the money back; bought on the marketplace, not from this seller"
+c81d32b3122976c9b59dc2d0fec488b7,DELIVERY,false,REFUND,Needs the product or a cancellation; urgent chargeback
+9819acdf7043eac270ffefb63c345056,REFUND,false,,Wants the money back
+fe5ee7a3d2a6402c7bb62cc92363d5ae,DAMAGED,false,REFUND,"Very poor quality, cannot be assembled; wants the money back"
+60ee9f17042b0d52dbfa562765257b24,WRONG_ITEM,false,DAMAGED,"Packaging opened and torn, product used with installation marks; returning it"
+4048b81e0de31798b68dcdb9bdf63bb0,REFUND,false,,Wants the money back
+a0f9d1b9035d2a65c729a9ac2e9dad60,DELIVERY,false,,Waiting for the product
+66a489e74be1624739378292e848ae5f,DELIVERY,false,,Hopes to receive the order as soon as possible
+8c9c8193f3d57a6e359f0d7e5c845a26,DELIVERY,false,,How can I rate the shop when I have not received the product?
+8e970dc9edca8ae010ee08eed6185831,WRONG_ITEM,false,,"Paid for two pastry kits, received one; complaint unanswered"
