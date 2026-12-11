@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -17,19 +18,30 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @Testcontainers
 class TriageClassifierLlmIT {
 
-    // Sample low-score review in the style of Olist; replaced by a real review from the dataset in stage 2
-    static final String REVIEW = "Comprei o produto e até agora não recebi, o prazo de entrega já passou faz uma semana.";
+    /** A real Olist review with score 1: "I did not receive the product, and no contact from the seller either". */
+    static final String REVIEW_ID = "c54629f4fc4dcf65a10efb35322ec769";
 
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18-alpine");
 
     @Autowired
+    JdbcClient jdbc;
+
+    @Autowired
     TriageValidator validator;
 
     @Test
-    void portugueseReviewIsClassifiedIntoAValidCategory() {
-        var result = validator.classify(REVIEW);
+    void lowScoreOlistReviewIsClassifiedIntoAValidCategory() {
+        String review = jdbc.sql("""
+                        select review_comment_message from olist_order_reviews
+                         where review_id = ? and review_score <= 2
+                        """)
+                .param(REVIEW_ID)
+                .query(String.class)
+                .single();
+
+        var result = validator.classify(review);
 
         assertThat(result).hasValueSatisfying(r -> {
             assertThat(r.category()).isEqualTo(Category.DELIVERY);
