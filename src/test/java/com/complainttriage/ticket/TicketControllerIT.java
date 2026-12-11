@@ -43,6 +43,7 @@ class TicketControllerIT {
     static final String IN_TRANSIT = "05b45bd050b8c16805abca656246149b";
     static final String NINE_DAYS_LATE = "05095322e4f3619255e9450335966c33";
     static final String DELIVERED = "0005a1a1728c9d785b8e2b08b904576c";
+    static final String HIGH_VALUE = "833aeeba583417aa644a7c311e6b5bd8";
     static final String SEEDED_CUSTOMER = "000e63d38ae8c00bbcb5a30573b99628";
 
     static final String DELIVERY_NORMAL = """
@@ -52,6 +53,10 @@ class TicketControllerIT {
     static final String DELIVERY_HIGH = """
             {"category": "DELIVERY", "urgency": "HIGH", "legalThreat": false, "language": "EN",
              "summary": "The order is a week late."}
+            """;
+    static final String DAMAGED_NORMAL = """
+            {"category": "DAMAGED", "urgency": "NORMAL", "legalThreat": false, "language": "EN",
+             "summary": "The product arrived damaged; the customer wants a refund."}
             """;
 
     @Container
@@ -122,6 +127,21 @@ class TicketControllerIT {
         assertThat(ticket.reply()).isEqualTo("We are sorry for the delay and are checking with the carrier.");
         assertThat(ticket.justification()).contains("9 days late");
         assertThat(transactionDuringModelCall).containsExactly(false, false);
+    }
+
+    @Test
+    void highValueOrderGoesToASeniorAgentWithAModelDraft() {
+        model = new StubChatModel(DAMAGED_NORMAL, "We are sorry the product arrived damaged and are looking into it.");
+
+        var ticket = submit(HIGH_VALUE, "It arrived damaged, I want a refund");
+
+        assertThat(ticket.status()).isEqualTo(TicketStatus.TRIAGED);
+        assertThat(ticket.route()).isEqualTo(Route.SENIOR_AGENT);
+        assertThat(ticket.priority()).isEqualTo(Urgency.NORMAL);
+        assertThat(ticket.category()).isEqualTo(Category.DAMAGED);
+        assertThat(ticket.reply()).isEqualTo("We are sorry the product arrived damaged and are looking into it.");
+        assertThat(ticket.justification()).contains("2384.50 BRL", "above the 1000 BRL threshold");
+        assertThat(stored(ticket.id())).containsEntry("route", "SENIOR_AGENT");
     }
 
     @Test

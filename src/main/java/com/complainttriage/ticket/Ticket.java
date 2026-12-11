@@ -89,10 +89,6 @@ public class Ticket {
         return orderId;
     }
 
-    public String getMessage() {
-        return message;
-    }
-
     public TicketStatus getStatus() {
         return status;
     }
