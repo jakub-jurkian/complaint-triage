@@ -6,12 +6,12 @@ Stages of the project. The agent reads this file before every session, works on 
 - **Owner:** Tomasz = data, rules, CI, slides · Jakub = AI, error handling, evaluation, video · Both = shared stage
 - Stages 2–3 (Tomasz) and 4 (Jakub) can run in parallel sessions on separate branches, because the shared contracts are defined in stage 1.
 
-| Milestone | Stages | Target |
+| Milestone | Stages | Date |
 |---|---|---|
-| Setup and skeleton | 0–1 | X Dec 2026 |
-| Data, rules, AI | 2–4 | X Dec 2026 |
-| Pipeline and quality | 5–6 | X Dec 2026 |
-| Materials | 7 | X Dec 2026 |
+| Setup and skeleton | 0–1 | 8 Dec 2026 |
+| Data, rules, AI | 2–4 | 11 Dec 2026 |
+| Pipeline and quality | 5–6 | 12 Dec 2026 |
+| Materials | 7 | 13 Dec 2026 |
 | Final version | – | 13 Dec 2026 |
 
 ---
@@ -105,10 +105,10 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 7 — Materials
 
-**Owner:** Tomasz: slides · Jakub: video · **Status:** todo
+**Owner:** Tomasz: slides · Jakub: video · **Status:** in progress
 
-- [ ] README: prerequisites (Docker, Ollama and the model), how to run, demo order ids for each example case, how to reset the demo data (`docker compose down -v`), how to run `llm` tests, pipeline diagram, design decisions, out-of-scope extensions, Olist licence and attribution
-- [ ] Slides in the repository: problem and pipeline steps; risks and bottlenecks of AI
+- [x] README: prerequisites (Docker, Ollama and the model), how to run, demo order ids for each example case, how to reset the demo data (`docker compose down -v`), how to run `llm` tests, pipeline diagram, design decisions, out-of-scope extensions, Olist licence and attribution
+- [x] Slides in the repository: problem and pipeline steps; risks and bottlenecks of AI
 - [ ] Demo video (2–3 min) on YouTube: a correct ticket end to end, then a failure with the `chaos` profile
 - [ ] Submission form sent with links to the repository and the video
 
@@ -182,3 +182,4 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-10 | The evaluation test asserts no accuracy threshold | Model output varies; a threshold would make the test flaky without telling more than the logged numbers |
 | 2026-12-10 | Result: category 38/40 strict, 39/40 lenient; legal threat 4/6, no false alarms; the prompt is not changed after the evaluation | Both misses name Procon; tuning the prompt on the same 40 reviews would inflate its own score (see `docs/evaluation/RESULTS.md`) |
 | 2026-12-12 | The demo orders of the README are OpenAPI examples of `POST /tickets`, with `201`, `400` and `404` documented | Every example decision runs from Swagger UI without copying order ids; the fallback examples say they need the `chaos` profile |
+| 2026-12-12 | Slides and the video narration are in Polish, an exception to "docs in English"; the slides are in `docs/slides/` as PowerPoint and PDF | The presentation is given in Polish; PDF opens directly on GitHub, PowerPoint stays editable |
