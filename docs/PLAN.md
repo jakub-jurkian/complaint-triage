@@ -83,17 +83,17 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 5 — End-to-end pipeline
 
-**Owner:** Both · **Status:** todo
+**Owner:** Both · **Status:** done
 
-- [ ] `TicketService` calling the seven step classes in order: `OrderFactsQuery`, `TicketIntake`, `TriageClassifier`, `TriageValidator`, `DecisionRules`, `ReplyWriter`, `DecisionRecorder`
-- [ ] `POST /tickets {orderId, message}` with request validation; unknown order returns `404` and nothing is stored
-- [ ] Response contains ticket id, status, route, priority, category, summary, reply and justification
-- [ ] Reply step: template for the automatic-reply route; AI draft for other routes (delimited complaint, aggregated facts and route, language of the message, no promises beyond the facts)
-- [ ] Fallback routes through `DecisionRules` with the fallback classification, stores status `FALLBACK` without a reply, and alerts
-- [ ] Draft failure keeps the route and stores the ticket without a draft
-- [ ] Decision and justification persisted in one short transaction; model calls outside transactions
-- [ ] Discord alert after persisting for team-lead, senior-agent and fallback cases, with a short timeout; its failure is caught; without a webhook alerts are only logged
-- [ ] Integration test: a ticket goes through end to end on the stub model; an unreachable Discord does not block persisting
+- [x] `TicketService` calling the seven step classes in order: `OrderFactsQuery`, `TicketIntake`, `TriageClassifier`, `TriageValidator`, `DecisionRules`, `ReplyWriter`, `DecisionRecorder`
+- [x] `POST /tickets {orderId, message}` with request validation; unknown order returns `404` and nothing is stored
+- [x] Response contains ticket id, status, route, priority, category, summary, reply and justification
+- [x] Reply step: template for the automatic-reply route; AI draft for other routes (delimited complaint, aggregated facts and route, language of the message, no promises beyond the facts)
+- [x] Fallback routes through `DecisionRules` with the fallback classification, stores status `FALLBACK` without a reply, and alerts
+- [x] Draft failure keeps the route and stores the ticket without a draft
+- [x] Decision and justification persisted in one short transaction; model calls outside transactions
+- [x] Discord alert after persisting for team-lead, senior-agent and fallback cases, with a short timeout; its failure is caught; without a webhook alerts are only logged
+- [x] Integration test: a ticket goes through end to end on the stub model; an unreachable Discord does not block persisting
 
 ## Stage 6 — Quality
 
@@ -169,3 +169,10 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-09 | Both fallback-with-history and legal-threat demo cases use the seeded customer | The plan seeds one customer; the route stays team lead even after more tickets, and the fallback demo runs in the `chaos` profile after a reset |
 | 2026-12-09 | Full coverage of `DecisionRules` checked once with JaCoCo from the command line (36/36 lines, 34/34 branches), without a build plugin | No dependency the stage does not need |
 | 2026-12-09 | The `llm` test reads Olist review `c54629f4…` (score 1, Portuguese, product not received) from the loaded subset by its id | A real review from the dataset rather than a copy in the test; the expected category, language and legal threat are unambiguous |
+| 2026-12-09 | After a fallback the ticket stores no category, urgency, legal threat, language or summary, only the route, priority and justification from the rules; the response shows `category: null` | The model returned nothing; storing the fixed fallback classification would look like a real one |
+| 2026-12-09 | `TicketService` returns an empty `Optional` for an unknown order and the controller answers `404` | No exception class for an expected case; nothing is stored and the model is not called |
+| 2026-12-09 | `DecisionRecorder` stores the decision in one `TransactionTemplate` transaction and sends the alert after the commit | A slow or unreachable Discord never holds a database connection or rolls back a decision |
+| 2026-12-09 | The justification starts with "Fallback: …" after a fallback and ends with "No draft reply: …" when the draft failed | `DecisionRules` sees only the fallback classification; the stored ticket says what happened |
+| 2026-12-09 | Discord timeout through `SimpleClientHttpRequestFactory` on its own `RestClient`; a failure logs only the root cause | Separate from the 30 s model read timeout; the exception message would contain the webhook URL, which is a secret |
+| 2026-12-09 | V3 demo tickets dated 2018-03-29 and 2018-03-31 (were 03-20 and 03-27) | The seeded order was bought on 03-23 and delivered on 03-27; the old dates came before the purchase. The checksum changed: an existing local database needs `docker compose down -v` |
+| 2026-12-09 | The draft prompt names the reply language detected by the classification, states delivery as "late" or "not late", describes the route in words and forbids mentioning internal teams | Checked against `gemma3:4b` on the demo orders: asked for "the language of the complaint" it answered English messages in Polish, apologised for orders that were on time and wrote `TEAM_LEAD` into the reply |

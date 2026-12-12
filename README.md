@@ -34,6 +34,17 @@ Four small models were compared on nine complaints, three each in Polish, Englis
 
 The model read timeout (`spring.http.clients.read-timeout`) is 30 s, about twice the slowest classification of `gemma3:4b`.
 
+## API
+
+`POST /tickets` triages one complaint (also in Swagger UI):
+
+```bash
+curl -s -X POST http://localhost:8080/tickets -H 'Content-Type: application/json' \
+  -d '{"orderId": "05b45bd050b8c16805abca656246149b", "message": "Where is my parcel?"}'
+```
+
+The answer is `201` with `id`, `status` (`TRIAGED`, or `FALLBACK` when the model gave no valid classification), `route`, `priority`, `category`, `summary`, `reply` (the template text for automatic replies, a model draft for an employee otherwise; empty after a fallback or a failed draft) and `justification`. An unknown or not yet purchased order gives `404`, an empty `orderId` or `message` `400`; neither is stored. Team-lead, senior-agent and fallback tickets are also posted to Discord when `DISCORD_WEBHOOK_URL` is set, otherwise logged.
+
 ## Demo orders
 
 One order per example decision of [docs/PROJECT.md](docs/PROJECT.md), each from a different customer; facts on the clock date 2018-04-01. Customer `000e63d3…` has two earlier complaints from the demo seed (`V3__demo_seed.sql`, marked `[DEMO]`). Every submitted ticket counts as an earlier complaint for later ones, so reset the data with `docker compose down -v` before repeating the demo.
