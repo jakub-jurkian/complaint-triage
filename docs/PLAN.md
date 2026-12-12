@@ -71,7 +71,7 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 4 — AI classification
 
-**Owner:** Jakub · **Status:** in progress
+**Owner:** Jakub · **Status:** done
 
 - [x] Spring AI with Ollama; model chosen (small, JSON output, tested on Polish, English and Portuguese messages); read timeout measured and set; model kept loaded between requests (`keep_alive`); documented in the README
 - [x] Classification prompt with the complaint in a delimited block; only the message text is sent
@@ -79,21 +79,21 @@ Stages of the project. The agent reads this file before every session, works on 
 - [x] `TriageValidator` and the validation loop: malformed output retried at most twice, then fallback; a transport failure after Spring AI retry goes straight to fallback
 - [x] `chaos` profile: stub model client returning invalid output; the same stub used in unit tests
 - [x] Unit tests on the stub: valid output, malformed then valid, always malformed leads to fallback
-- [ ] `@Tag("llm")` test: a real low-score Olist review is classified into a valid category; how to run it is in the README
+- [x] `@Tag("llm")` test: a real low-score Olist review is classified into a valid category; how to run it is in the README
 
 ## Stage 5 — End-to-end pipeline
 
-**Owner:** Both · **Status:** todo
+**Owner:** Both · **Status:** done
 
-- [ ] `TicketService` calling the seven step classes in order: `OrderFactsQuery`, `TicketIntake`, `TriageClassifier`, `TriageValidator`, `DecisionRules`, `ReplyWriter`, `DecisionRecorder`
-- [ ] `POST /tickets {orderId, message}` with request validation; unknown order returns `404` and nothing is stored
-- [ ] Response contains ticket id, status, route, priority, category, summary, reply and justification
-- [ ] Reply step: template for the automatic-reply route; AI draft for other routes (delimited complaint, aggregated facts and route, language of the message, no promises beyond the facts)
-- [ ] Fallback routes through `DecisionRules` with the fallback classification, stores status `FALLBACK` without a reply, and alerts
-- [ ] Draft failure keeps the route and stores the ticket without a draft
-- [ ] Decision and justification persisted in one short transaction; model calls outside transactions
-- [ ] Discord alert after persisting for team-lead, senior-agent and fallback cases, with a short timeout; its failure is caught; without a webhook alerts are only logged
-- [ ] Integration test: a ticket goes through end to end on the stub model; an unreachable Discord does not block persisting
+- [x] `TicketService` calling the seven step classes in order: `OrderFactsQuery`, `TicketIntake`, `TriageClassifier`, `TriageValidator`, `DecisionRules`, `ReplyWriter`, `DecisionRecorder`
+- [x] `POST /tickets {orderId, message}` with request validation; unknown order returns `404` and nothing is stored
+- [x] Response contains ticket id, status, route, priority, category, summary, reply and justification
+- [x] Reply step: template for the automatic-reply route; AI draft for other routes (delimited complaint, aggregated facts and route, language of the message, no promises beyond the facts)
+- [x] Fallback routes through `DecisionRules` with the fallback classification, stores status `FALLBACK` without a reply, and alerts
+- [x] Draft failure keeps the route and stores the ticket without a draft
+- [x] Decision and justification persisted in one short transaction; model calls outside transactions
+- [x] Discord alert after persisting for team-lead, senior-agent and fallback cases, with a short timeout; its failure is caught; without a webhook alerts are only logged
+- [x] Integration test: a ticket goes through end to end on the stub model; an unreachable Discord does not block persisting
 
 ## Stage 6 — Quality
 
@@ -168,8 +168,11 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-09 | Demo seed `V3` marks its two tickets with `[DEMO]` in the message and a justification saying it is demonstration data | No extra column; `docker compose down -v` resets the demo |
 | 2026-12-09 | Both fallback-with-history and legal-threat demo cases use the seeded customer | The plan seeds one customer; the route stays team lead even after more tickets, and the fallback demo runs in the `chaos` profile after a reset |
 | 2026-12-09 | Full coverage of `DecisionRules` checked once with JaCoCo from the command line (36/36 lines, 34/34 branches), without a build plugin | No dependency the stage does not need |
-| 2026-12-10 | Evaluation on 40 Olist reviews (score 1–2 with a comment), drawn with a fixed seed and stratified by keyword hints (`docs/evaluation/select-reviews.py`), with 6 legal threats | Every category and enough threats to measure recall; the hints choose the sample, never the labels |
-| 2026-12-10 | Labels committed before the run; one main category, the problem wins over a refund request; Procon, a lawyer, court or a lawsuit count as a legal threat; strict and lenient accuracy (second acceptable category for 11 ambiguous reviews) | The history shows the labels were not adjusted to the results; the rule matches the example decision "damaged, I want a refund" → `DAMAGED` |
-| 2026-12-10 | Only the review message is classified, not its title | The API receives one message |
-| 2026-12-10 | The evaluation test asserts no accuracy threshold | Model output varies; a threshold would make the test flaky without telling more than the logged numbers |
-| 2026-12-10 | Result: category 38/40 strict, 39/40 lenient; legal threat 4/6, no false alarms; the prompt is not changed after the evaluation | Both misses name Procon; tuning the prompt on the same 40 reviews would inflate its own score (see `docs/evaluation/RESULTS.md`) |
+| 2026-12-09 | The `llm` test reads Olist review `c54629f4…` (score 1, Portuguese, product not received) from the loaded subset by its id | A real review from the dataset rather than a copy in the test; the expected category, language and legal threat are unambiguous |
+| 2026-12-09 | After a fallback the ticket stores no category, urgency, legal threat, language or summary, only the route, priority and justification from the rules; the response shows `category: null` | The model returned nothing; storing the fixed fallback classification would look like a real one |
+| 2026-12-09 | `TicketService` returns an empty `Optional` for an unknown order and the controller answers `404` | No exception class for an expected case; nothing is stored and the model is not called |
+| 2026-12-09 | `DecisionRecorder` stores the decision in one `TransactionTemplate` transaction and sends the alert after the commit | A slow or unreachable Discord never holds a database connection or rolls back a decision |
+| 2026-12-09 | The justification starts with "Fallback: …" after a fallback and ends with "No draft reply: …" when the draft failed | `DecisionRules` sees only the fallback classification; the stored ticket says what happened |
+| 2026-12-09 | Discord timeout through `SimpleClientHttpRequestFactory` on its own `RestClient`; a failure logs only the root cause | Separate from the 30 s model read timeout; the exception message would contain the webhook URL, which is a secret |
+| 2026-12-09 | V3 demo tickets dated 2018-03-29 and 2018-03-31 (were 03-20 and 03-27) | The seeded order was bought on 03-23 and delivered on 03-27; the old dates came before the purchase. The checksum changed: an existing local database needs `docker compose down -v` |
+| 2026-12-09 | The draft prompt names the reply language detected by the classification, states delivery as "late" or "not late", describes the route in words and forbids mentioning internal teams | Checked against `gemma3:4b` on the demo orders: asked for "the language of the complaint" it answered English messages in Polish, apologised for orders that were on time and wrote `TEAM_LEAD` into the reply |
