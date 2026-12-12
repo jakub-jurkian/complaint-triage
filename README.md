@@ -36,7 +36,7 @@ The model read timeout (`spring.http.clients.read-timeout`) is 30 s, about twice
 
 ## API
 
-`POST /tickets` triages one complaint (also in Swagger UI):
+`POST /tickets` triages one complaint. Swagger UI (http://localhost:8080/swagger-ui.html) offers every demo order below as an example in the request drop-down; the two fallback examples need the `chaos` profile.
 
 ```bash
 curl -s -X POST http://localhost:8080/tickets -H 'Content-Type: application/json' \

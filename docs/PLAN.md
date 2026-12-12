@@ -100,7 +100,7 @@ Stages of the project. The agent reads this file before every session, works on 
 **Owner:** Tomasz: CI · Jakub: evaluation · **Status:** in progress
 
 - [ ] Swagger UI available and the main scenarios runnable from it with the demo order ids
-- [ ] CI green on the main branch
+- [x] CI green on the main branch
 - [x] Optional: 30–50 Olist reviews labelled by hand (category, legal threat) before the run; classification accuracy recorded for the risks slide
 
 ## Stage 7 — Materials
@@ -181,3 +181,4 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-10 | Only the review message is classified, not its title | The API receives one message |
 | 2026-12-10 | The evaluation test asserts no accuracy threshold | Model output varies; a threshold would make the test flaky without telling more than the logged numbers |
 | 2026-12-10 | Result: category 38/40 strict, 39/40 lenient; legal threat 4/6, no false alarms; the prompt is not changed after the evaluation | Both misses name Procon; tuning the prompt on the same 40 reviews would inflate its own score (see `docs/evaluation/RESULTS.md`) |
+| 2026-12-12 | The demo orders of the README are OpenAPI examples of `POST /tickets`, with `201`, `400` and `404` documented | Every example decision runs from Swagger UI without copying order ids; the fallback examples say they need the `chaos` profile |
