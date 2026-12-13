@@ -10,7 +10,7 @@ How well the classification step (`TriageClassifier` with the `TriageValidator` 
 | Run | 2026-12-10, one complete run, CPU without a dedicated GPU |
 | Input | 40 reviews with score 1–2 and a comment from the Olist subset, `review_comment_message` only (as the API receives one message) |
 | Selection | [`select-reviews.py`](select-reviews.py), fixed seed, stratified by keyword hints so that every category and 6 legal threats appear; the hints chose the sample, never the labels |
-| Labels | [`labels.csv`](../../src/test/resources/evaluation/labels.csv), category and legal threat by hand, committed before the run (`git log` shows the order); 11 ambiguous reviews have a second acceptable category |
+| Labels | [`labels.csv`](../../src/test/resources/evaluation/labels.csv), category and legal threat by hand, committed before the run (`git log` shows the order); 12 ambiguous reviews have a second acceptable category |
 | Runner | `ClassificationEvaluationLlmIT` (`@Tag("llm")`); per-review output in [`results.csv`](results.csv) |
 
 Labelled categories: 15 `WRONG_ITEM`, 12 `DELIVERY`, 9 `DAMAGED`, 3 `REFUND`, 1 `OTHER`; 6 legal threats.
