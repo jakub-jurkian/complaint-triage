@@ -130,6 +130,8 @@ The first improvement suggested by the evaluation is to name consumer protection
 
 Slides (in Polish): [PDF](docs/slides/complaint-triage.pdf), [PowerPoint](docs/slides/complaint-triage.pptx).
 
+Demo video (in Polish, 4:48): [YouTube](https://www.youtube.com/watch?v=-6aEH5yxXH8).
+
 ## Data
 
 The service runs on a subset of the Olist dataset in [`src/main/resources/olist/`](src/main/resources/olist/README.md): 13,538 orders purchased from 2018-02-15 to 2018-04-14, loaded by Flyway at start-up. The application clock starts at 2018-04-01 (`triage.clock-date`), when many of these orders are still in transit; orders purchased later are unknown. Orders above 1000 BRL (`triage.high-value-threshold`) count as high value.

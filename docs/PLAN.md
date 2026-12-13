@@ -109,7 +109,7 @@ Stages of the project. The agent reads this file before every session, works on 
 
 - [x] README: prerequisites (Docker, Ollama and the model), how to run, demo order ids for each example case, how to reset the demo data (`docker compose down -v`), how to run `llm` tests, pipeline diagram, design decisions, out-of-scope extensions, Olist licence and attribution
 - [x] Slides in the repository: problem and pipeline steps; risks and bottlenecks of AI
-- [ ] Demo video (2–3 min) on YouTube: a correct ticket end to end, then a failure with the `chaos` profile
+- [x] Demo video (2–3 min) on YouTube: a correct ticket end to end, then a failure with the `chaos` profile
 - [ ] Submission form sent with links to the repository and the video
 
 ---
@@ -188,3 +188,4 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-13 | No cloud model: `CLOUD_MODEL_API_KEY` removed from `.env.example`, and `docs/PROJECT.md` no longer says a cloud model can be enabled by configuration | Nothing read the variable and there is no cloud model dependency; supporting one would need a new Spring AI starter |
 | 2026-12-13 | The draft prompt gives the estimated delivery date written out in English ("23 March 2018") | Given `2018-03-29`, the model copied the ISO date into replies to customers |
 | 2026-12-13 | The draft prompt describes the team-lead route as "an experienced colleague" and gives a delivered order its delivery date instead of the estimated one | Live drafts said "The team lead is investigating", stated the estimated date as the delivery date, and with no date said "delivered today" |
+| 2026-12-13 | The demo video is 4:48, longer than the planned 2–3 min, and stays at that length | It shows the two correct tickets and the `chaos` failure with its log lines, as recorded by Jakub |
