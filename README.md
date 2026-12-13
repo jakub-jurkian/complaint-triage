@@ -104,7 +104,7 @@ One order per example decision of [docs/PROJECT.md](docs/PROJECT.md), each from 
 | The model never chooses the route; `DecisionRules` does | Routing is repeatable and fully unit-tested, and a message cannot talk its way past the value or history thresholds |
 | Automatic replies come from templates; model drafts go only to employees | No model-written text reaches a customer unreviewed |
 | The fallback runs the same rules on the order facts | Repeated complaints and expensive orders are still escalated when the model is down |
-| Local model through Ollama | No API key, and no customer data leaves the machine |
+| Local model through Ollama | No API key, and complaint texts never leave the machine (Discord alerts carry only the ticket and order ids and the decision) |
 | Invalid output is retried at most twice; an unreachable model gets 2 attempts of at most 30 s each | An unreachable model delays a ticket by about a minute at most, then the fallback takes over |
 | Model calls run outside transactions, and alerts are sent after the commit | A slow model or Discord never holds a database connection or undoes a decision |
 | The application clock starts at 2018-04-01 | The orders are historical; on that day many of them are still in transit |
