@@ -52,7 +52,7 @@ public class TicketController {
                             summary = "Team lead: 2 earlier complaints; chaos profile: fallback to the team lead",
                             value = """
                             {"orderId": "000e63d38ae8c00bbcb5a30573b99628",
-                             "message": "Third time the same, I'm going to the ombudsman"}"""),
+                             "message": "Third time the same thing, I'm going to the ombudsman."}"""),
                     @ExampleObject(name = "Fallback: agent",
                             summary = "Fallback, agent: ordinary order in transit; needs the chaos profile",
                             value = """

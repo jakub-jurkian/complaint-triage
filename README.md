@@ -93,7 +93,7 @@ One order per example decision of [docs/PROJECT.md](docs/PROJECT.md), each from 
 | "Where is my parcel?" | `0005a1a1728c9d785b8e2b08b904576c` | delivered 3 days ago | agent (possible lost parcel) |
 | "A week has passed and nothing!!!" | `05095322e4f3619255e9450335966c33` | 9 days late | agent, priority `HIGH` |
 | "It arrived damaged, I want a refund" | `833aeeba583417aa644a7c311e6b5bd8` | 2,384.50 BRL | senior agent |
-| "Third time the same, I'm going to the ombudsman" | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | team lead, priority `HIGH` |
+| "Third time the same thing, I'm going to the ombudsman." | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | team lead, priority `HIGH` |
 | any message, `chaos` profile | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | fallback: team lead, alert |
 | any message, `chaos` profile | `00229e4e43f7a7e0b9dd819ad43268d3` | ordinary order in transit | fallback: agent, alert |
 
