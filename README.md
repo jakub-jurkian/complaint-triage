@@ -27,6 +27,8 @@ You need Docker and [Ollama](https://ollama.com) on the host.
 2. Start the database and the application: `docker compose up --build`
 3. Open Swagger UI at http://localhost:8080/swagger-ui.html, expand `POST /tickets`, choose **Try it out** and pick an example from the drop-down.
 
+The first request after Ollama starts also loads the model into memory, which took up to 31 s on a CPU without a dedicated GPU, close to the 30 s read timeout. Before a demo, send one ticket for an order outside the [demo table](#demo-orders), such as `000f25f4d72195062c040b12dce9a18a`, and wait for its answer; Ollama then keeps the model loaded for 30 minutes.
+
 A local `.env` file (copy `.env.example`) is optional. It can set `DISCORD_WEBHOOK_URL` for alerts and `OLLAMA_MODEL` for another Ollama model.
 
 ### See the fallback
