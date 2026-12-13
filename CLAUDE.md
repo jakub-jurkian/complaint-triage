@@ -26,7 +26,7 @@ Complaint Triage: a Spring Boot REST service that triages e-commerce complaints.
 
 - Java 25, Spring Boot, Spring AI, Maven wrapper. Spring Boot must support Java 25; Spring AI and springdoc must match that Spring Boot line. Exact versions are pinned in `pom.xml`.
 - PostgreSQL, Flyway, Spring Data JPA (the `tickets` table only), `JdbcClient` (Olist).
-- Model: Ollama running on the host, not in Docker Compose. The app container reaches it at `http://host.docker.internal:11434` (Compose sets `extra_hosts: host.docker.internal:host-gateway`). A cloud model may be enabled by configuration only.
+- Model: Ollama running on the host, not in Docker Compose. The app container reaches it at `http://host.docker.internal:11434` (Compose sets `extra_hosts: host.docker.internal:host-gateway`). A cloud model is not supported.
 - JUnit 5, Testcontainers, springdoc OpenAPI (Swagger UI), Docker Compose, GitHub Actions.
 
 ## Package layout
@@ -50,8 +50,8 @@ All own settings are in one `@ConfigurationProperties(prefix = "triage")` record
 
 | Property | Meaning | Default |
 |---|---|---|
-| `triage.clock-date` | Start date of the application clock ("today"), inside the dataset period | chosen in stage 2 |
-| `triage.high-value-threshold` | High-value limit in BRL (rule 2) | chosen in stage 2 |
+| `triage.clock-date` | Start date of the application clock ("today"), inside the dataset period | `2018-04-01` |
+| `triage.high-value-threshold` | High-value limit in BRL (rule 2) | `1000` |
 | `triage.late-days-high-priority` | Delay in days above which priority is `HIGH` | `7` |
 | `triage.alert.discord-webhook-url` | Discord webhook; empty means log only | `${DISCORD_WEBHOOK_URL:}` |
 | `triage.alert.timeout` | Webhook timeout | `3s` |
@@ -61,9 +61,9 @@ Spring AI keeps its own standard properties:
 | Property | Value |
 |---|---|
 | `spring.ai.ollama.base-url` | `${OLLAMA_BASE_URL:http://localhost:11434}`; Docker Compose sets `http://host.docker.internal:11434` |
-| `spring.ai.ollama.chat.options.model` | `${OLLAMA_MODEL:<chosen in stage 4>}` |
+| `spring.ai.ollama.chat.options.model` | `${OLLAMA_MODEL:gemma3:4b}` |
 | `spring.ai.retry.max-attempts` | `1`, with a short backoff (`spring.ai.retry.backoff.*`); the value counts retries, so 2 attempts in total |
-| HTTP client read timeout | Spring Boot's standard property for the pinned version, verified in stage 1; value measured in stage 4 |
+| `spring.http.clients.read-timeout` | `30s`, about twice the slowest measured classification |
 
 Profiles: the default profile uses the real model; `chaos` replaces it with the stub. No other profiles.
 
@@ -74,9 +74,8 @@ Profiles: the default profile uses the real model; `chaos` replaces it with the 
 | Unit tests only (`*Test`, no Docker) | `./mvnw -q test` | `.\mvnw.cmd -q test` |
 | Unit and integration tests (`*IT`, needs Docker), except `llm` | `./mvnw verify` | `.\mvnw.cmd verify` |
 | Start database and application | `docker compose up` | `docker compose up` |
+| Tests against the live model (`llm` tag, needs Docker and Ollama) | `./mvnw verify "-Dtest.excluded.groups=" "-Dgroups=llm"` | `.\mvnw.cmd verify "-Dtest.excluded.groups=" "-Dgroups=llm"` |
 | Swagger UI | http://localhost:8080/swagger-ui.html | |
-
-The exact command for running the `llm`-tagged tests is documented in the README once it exists (stage 4).
 
 ## Conventions
 
