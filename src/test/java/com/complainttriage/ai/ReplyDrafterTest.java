@@ -33,7 +33,7 @@ class ReplyDrafterTest {
                 "Reply language: Polish",
                 "order value: 132.97 BRL",
                 "delivery: not delivered yet, late: 9 days after the estimated delivery date",
-                "estimated delivery date: 2018-03-23",
+                "estimated delivery date: 23 March 2018",
                 "handled by a support agent",
                 "<complaint>\nMinął tydzień i nic!!!\n</complaint>");
     }

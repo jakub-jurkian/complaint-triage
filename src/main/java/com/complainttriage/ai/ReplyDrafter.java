@@ -1,5 +1,8 @@
 package com.complainttriage.ai;
 
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Component;
 
@@ -30,6 +33,9 @@ public class ReplyDrafter {
               or placeholders.
             """;
 
+    /** Written out, so that the model does not copy an ISO date into the reply. */
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH);
+
     private final ChatClient chatClient;
 
     public ReplyDrafter(ChatClient.Builder builder) {
@@ -54,7 +60,7 @@ public class ReplyDrafter {
                 The case is handled by %s.
 
                 %s""".formatted(languageName(language), facts.orderValue().toPlainString(), delivery(facts),
-                facts.estimatedDeliveryDate(), handledBy(route), TriageClassifier.delimited(message));
+                DATE.format(facts.estimatedDeliveryDate()), handledBy(route), TriageClassifier.delimited(message));
     }
 
     static String delivery(OrderFacts facts) {
