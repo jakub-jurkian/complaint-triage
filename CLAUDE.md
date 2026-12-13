@@ -126,4 +126,4 @@ A stage is done only when all of these hold:
 
 Rules learned while building the project. When the same mistake happens twice, add one short line here, with the user's agreement, in the same commit as the fix.
 
-- _(none yet)_
+- When resolving a merge conflict in `docs/PLAN.md`, keep the Decisions rows of both sides.
