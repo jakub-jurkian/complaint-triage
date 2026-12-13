@@ -32,25 +32,29 @@ public class TicketController {
             content = @Content)
     public ResponseEntity<TicketResponse> submit(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
-                    @ExampleObject(name = "Automatic reply", summary = "In transit, due in 2 days", value = """
+                    @ExampleObject(name = "Automatic reply",
+                            summary = "Automatic reply: in transit, due in 2 days", value = """
                             {"orderId": "05b45bd050b8c16805abca656246149b",
                              "message": "Where is my parcel?"}"""),
-                    @ExampleObject(name = "Agent", summary = "Delivered 3 days ago, possible lost parcel", value = """
+                    @ExampleObject(name = "Agent",
+                            summary = "Agent: delivered 3 days ago, possible lost parcel", value = """
                             {"orderId": "0005a1a1728c9d785b8e2b08b904576c",
                              "message": "Where is my parcel?"}"""),
-                    @ExampleObject(name = "Agent, priority HIGH", summary = "9 days late", value = """
+                    @ExampleObject(name = "Agent, priority HIGH",
+                            summary = "Agent, priority HIGH: 9 days late", value = """
                             {"orderId": "05095322e4f3619255e9450335966c33",
                              "message": "A week has passed and nothing!!!"}"""),
-                    @ExampleObject(name = "Senior agent", summary = "Order worth 2,384.50 BRL", value = """
+                    @ExampleObject(name = "Senior agent",
+                            summary = "Senior agent: order worth 2,384.50 BRL", value = """
                             {"orderId": "833aeeba583417aa644a7c311e6b5bd8",
                              "message": "It arrived damaged, I want a refund"}"""),
                     @ExampleObject(name = "Team lead",
-                            summary = "2 earlier complaints; with the chaos profile: fallback to the team lead",
+                            summary = "Team lead: 2 earlier complaints; chaos profile: fallback to the team lead",
                             value = """
                             {"orderId": "000e63d38ae8c00bbcb5a30573b99628",
                              "message": "Third time the same, I'm going to the ombudsman"}"""),
                     @ExampleObject(name = "Fallback: agent",
-                            summary = "Ordinary order in transit; needs the chaos profile",
+                            summary = "Fallback, agent: ordinary order in transit; needs the chaos profile",
                             value = """
                             {"orderId": "00229e4e43f7a7e0b9dd819ad43268d3",
                              "message": "Where is my parcel?"}""")}))

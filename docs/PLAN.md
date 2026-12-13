@@ -97,9 +97,9 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 6 — Quality
 
-**Owner:** Tomasz: CI · Jakub: evaluation · **Status:** in progress
+**Owner:** Tomasz: CI · Jakub: evaluation · **Status:** done
 
-- [ ] Swagger UI available and the main scenarios runnable from it with the demo order ids
+- [x] Swagger UI available and the main scenarios runnable from it with the demo order ids
 - [x] CI green on the main branch
 - [x] Optional: 30–50 Olist reviews labelled by hand (category, legal threat) before the run; classification accuracy recorded for the risks slide
 
