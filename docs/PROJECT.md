@@ -9,7 +9,7 @@
 | Dataset | Olist Brazilian E-Commerce (public, CC BY-NC-SA 4.0) |
 | Development method | Agentic software engineering: the code is written by an AI coding agent under human direction and review |
 | Authors | Jakub Jurkian, Tomasz Dylik |
-| Status | In development, planned completion by 13 December 2026 |
+| Status | Service complete; final version due 13 December 2026 |
 
 ---
 
@@ -229,12 +229,12 @@ The agent starts every session without memory of previous ones. Project knowledg
 
 ## 9. Timeline
 
-| Milestone | Target date |
+| Milestone | Date |
 |---|---|
-| Repository, steering files, project skeleton with shared contracts running in Docker | X Dec 2026 |
-| Olist data and decision rules (in parallel with) AI integration and validation loop | X Dec 2026 |
-| End-to-end pipeline, alerts, Swagger UI, CI | X Dec 2026 |
-| Documentation, presentation and demo video | X Dec 2026 |
+| Repository, steering files, project skeleton with shared contracts running in Docker | 8 Dec 2026 |
+| Olist data and decision rules (in parallel with) AI integration and validation loop | 11 Dec 2026 |
+| End-to-end pipeline, alerts, Swagger UI, CI | 12 Dec 2026 |
+| Documentation, presentation and demo video | 13 Dec 2026 |
 | Final version | by 13 Dec 2026 |
 
 ## 10. Data source and licence

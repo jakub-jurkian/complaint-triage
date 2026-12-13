@@ -1,23 +1,57 @@
 # Complaint Triage
 
-Automated triage of e-commerce customer complaints with a large language model, deterministic business rules and the Olist order database. Built with Java 25, Spring Boot and Spring AI.
+A REST service that triages e-commerce complaints before a person opens them. A local language model reads the message, the Olist order database supplies the facts, and plain Java rules decide who handles the case and how urgently.
 
-The project is in development. See [docs/PROJECT.md](docs/PROJECT.md) for the full description and [docs/PLAN.md](docs/PLAN.md) for the stages.
+Built with Java 25, Spring Boot, Spring AI and PostgreSQL by Jakub Jurkian and Tomasz Dylik. The code was written by an AI coding agent (Claude Code) under our direction and review; [docs/PROJECT.md](docs/PROJECT.md) describes the project in full, including the way of working.
+
+## How it works
+
+![Processing pipeline: seven steps and the fallback path](docs/diagrams/pipeline.svg)
+
+The rules are checked in order and the first match decides the route:
+
+| # | Condition | Route |
+|---|---|---|
+| 1 | Legal threat, or at least 2 earlier complaints from the customer | Team lead |
+| 2 | Order value above 1000 BRL | Senior agent |
+| 3 | Delivery question, order in transit and not late, message not urgent, no earlier complaints | Automatic reply |
+| 4 | Anything else | Agent |
+
+If the model is down or returns invalid output, the ticket is not lost: the same rules run on the order facts alone, the ticket gets the status `FALLBACK` and the team is alerted.
 
 ## Run
 
-Prerequisites: Docker and [Ollama](https://ollama.com) running on the host with the model pulled (`ollama pull gemma3:4b`; the application starts without it, but classification needs it); for development also JDK 25 (`JAVA_HOME` must point to it).
+You need Docker and [Ollama](https://ollama.com) on the host.
 
-| Task | Command |
-|---|---|
-| Start the database and the application | `docker compose up --build` |
-| Start with the failing model stub (fallback demo) | add `SPRING_PROFILES_ACTIVE=chaos` to `.env`, then `docker compose up --build` |
-| Unit tests (no Docker) | `./mvnw test` |
-| Unit and integration tests (needs Docker) | `./mvnw verify` |
-| Tests against the live model (needs Docker and Ollama) | `./mvnw verify -Dtest.excluded.groups= -Dgroups=llm` |
-| Swagger UI | http://localhost:8080/swagger-ui.html |
+1. Download the model: `ollama pull gemma3:4b`
+2. Start the database and the application: `docker compose up --build`
+3. Open Swagger UI at http://localhost:8080/swagger-ui.html, expand `POST /tickets`, choose **Try it out** and pick an example from the drop-down.
 
-A local `.env` file (see `.env.example`) is optional. `OLLAMA_MODEL` in it selects another Ollama model.
+A local `.env` file (copy `.env.example`) is optional. It can set `DISCORD_WEBHOOK_URL` for alerts and `OLLAMA_MODEL` for another Ollama model.
+
+### See the fallback
+
+The `chaos` profile replaces the model with a stub that always returns invalid output, so it runs without Ollama.
+
+1. Add `SPRING_PROFILES_ACTIVE=chaos` to `.env`.
+2. Run `docker compose up -d` again; Compose recreates the application with the new setting.
+3. Submit one of the two fallback examples from [Demo orders](#demo-orders).
+
+Remove the line and run `docker compose up -d` to return to the real model.
+
+### Reset the demo data
+
+`docker compose down -v` deletes the database, including every submitted ticket. The next start loads the Olist data and the demo tickets again.
+
+## Tests
+
+The tests need JDK 25, with `JAVA_HOME` pointing to it. On Windows PowerShell use `.\mvnw.cmd` instead of `./mvnw`.
+
+| Tests | Command | Needs |
+|---|---|---|
+| Unit | `./mvnw test` | |
+| Unit and integration | `./mvnw verify` | Docker |
+| Live model | `./mvnw verify "-Dtest.excluded.groups=" "-Dgroups=llm"` | Docker, Ollama |
 
 ## Model
 
@@ -47,7 +81,7 @@ The answer is `201` with `id`, `status` (`TRIAGED`, or `FALLBACK` when the model
 
 ## Evaluation
 
-On 40 real Olist reviews labelled by hand before the run, `gemma3:4b` chose the right category for 38 (95%; 39 counting a second acceptable category for ambiguous reviews) and found 4 of 6 legal threats with no false alarms, with no fallback and 9.4 s per review on average. Both missed threats name Procon, Brazil's consumer protection agency, instead of describing legal action; they would reach an agent instead of the team lead. Details, errors and limits: [docs/evaluation/RESULTS.md](docs/evaluation/RESULTS.md). Rerun (Docker and Ollama, about 7 minutes): `./mvnw verify -Dtest.excluded.groups= -Dgroups=llm -Dit.test=ClassificationEvaluationLlmIT`.
+On 40 real Olist reviews labelled by hand before the run, `gemma3:4b` chose the right category for 38 (95%; 39 counting a second acceptable category for ambiguous reviews) and found 4 of 6 legal threats with no false alarms, with no fallback and 9.4 s per review on average. Both missed threats name Procon, Brazil's consumer protection agency, instead of describing legal action; they would reach an agent instead of the team lead. Details, errors and limits: [docs/evaluation/RESULTS.md](docs/evaluation/RESULTS.md). Rerun (Docker and Ollama, about 7 minutes): `./mvnw verify "-Dtest.excluded.groups=" "-Dgroups=llm" "-Dit.test=ClassificationEvaluationLlmIT"`.
 
 ## Demo orders
 
@@ -62,6 +96,37 @@ One order per example decision of [docs/PROJECT.md](docs/PROJECT.md), each from 
 | "Third time the same, I'm going to the ombudsman" | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | team lead, priority `HIGH` |
 | any message, `chaos` profile | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | fallback: team lead, alert |
 | any message, `chaos` profile | `00229e4e43f7a7e0b9dd819ad43268d3` | ordinary order in transit | fallback: agent, alert |
+
+## Design decisions
+
+| Decision | Why |
+|---|---|
+| The model never chooses the route; `DecisionRules` does | Routing is repeatable and fully unit-tested, and a message cannot talk its way past the value or history thresholds |
+| Automatic replies come from templates; model drafts go only to employees | No model-written text reaches a customer unreviewed |
+| The fallback runs the same rules on the order facts | Repeated complaints and expensive orders are still escalated when the model is down |
+| Local model through Ollama | No API key, and no customer data leaves the machine |
+| Invalid output is retried at most twice; an unreachable model gets 2 attempts of at most 30 s each | An unreachable model delays a ticket by about a minute at most, then the fallback takes over |
+| Model calls run outside transactions, and alerts are sent after the commit | A slow model or Discord never holds a database connection or undoes a decision |
+| The application clock starts at 2018-04-01 | The orders are historical; on that day many of them are still in transit |
+| The prompt was not changed after the evaluation | Tuning it on the same 40 reviews would inflate the measured accuracy |
+
+The complete list, with dates, is in the Decisions section of [docs/PLAN.md](docs/PLAN.md#decisions).
+
+## Out of scope and possible extensions
+
+Left out on purpose to keep the service small:
+
+- a frontend and authentication
+- sending the replies to customers by e-mail or chat
+- a message queue; today the request waits for the model
+- idempotent requests; submitting the same complaint twice creates two tickets
+- splitting the service into microservices
+
+The first improvement suggested by the evaluation is to name consumer protection bodies such as Procon or UOKiK in the classification prompt, then measure it on reviews outside the current set, including Polish and English ones.
+
+## Materials
+
+Slides (in Polish): [PDF](docs/slides/complaint-triage.pdf), [PowerPoint](docs/slides/complaint-triage.pptx).
 
 ## Data
 
