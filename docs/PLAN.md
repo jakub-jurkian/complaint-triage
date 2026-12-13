@@ -6,12 +6,12 @@ Stages of the project. The agent reads this file before every session, works on 
 - **Owner:** Tomasz = data, rules, CI, slides · Jakub = AI, error handling, evaluation, video · Both = shared stage
 - Stages 2–3 (Tomasz) and 4 (Jakub) can run in parallel sessions on separate branches, because the shared contracts are defined in stage 1.
 
-| Milestone | Stages | Date |
+| Milestone | Stages | Dates (from the git history) |
 |---|---|---|
-| Setup and skeleton | 0–1 | 8 Dec 2026 |
-| Data, rules, AI | 2–4 | 11 Dec 2026 |
-| Pipeline and quality | 5–6 | 12 Dec 2026 |
-| Materials | 7 | 13 Dec 2026 |
+| Setup and skeleton | 0–1 | 5–8 Dec 2026 |
+| Data, rules, AI | 2–4 | 8–11 Dec 2026 |
+| Pipeline and quality | 5–6 | 9–13 Dec 2026 |
+| Materials | 7 | 12–13 Dec 2026 |
 | Final version | – | 13 Dec 2026 |
 
 ---

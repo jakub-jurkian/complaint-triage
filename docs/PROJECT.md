@@ -229,13 +229,13 @@ The agent starts every session without memory of previous ones. Project knowledg
 
 ## 9. Timeline
 
-| Milestone | Date |
+| Milestone | Dates |
 |---|---|
-| Repository, steering files, project skeleton with shared contracts running in Docker | 8 Dec 2026 |
-| Olist data and decision rules (in parallel with) AI integration and validation loop | 11 Dec 2026 |
-| End-to-end pipeline, alerts, Swagger UI, CI | 12 Dec 2026 |
-| Documentation, presentation and demo video | 13 Dec 2026 |
-| Final version | by 13 Dec 2026 |
+| Repository, steering files, project skeleton with shared contracts running in Docker | 5–8 Dec 2026 |
+| Olist data and decision rules (in parallel with) AI integration and validation loop | 8–11 Dec 2026 |
+| End-to-end pipeline, alerts, Swagger UI, CI | 9–13 Dec 2026 |
+| Documentation, presentation and demo video | 12–13 Dec 2026 |
+| Final version | 13 Dec 2026 |
 
 ## 10. Data source and licence
 
