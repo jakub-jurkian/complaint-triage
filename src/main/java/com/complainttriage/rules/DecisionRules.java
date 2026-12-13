@@ -51,7 +51,8 @@ public class DecisionRules {
             priority = HIGH;
         } else if (priority != HIGH && facts.delayDays() > properties.lateDaysHighPriority()) {
             priority = HIGH;
-            justification += " Priority HIGH: the delivery is " + count(facts.delayDays(), "day") + " late.";
+            justification += " Priority HIGH: late by more than "
+                    + count(properties.lateDaysHighPriority(), "day") + ".";
         }
         return new Decision(route, priority, justification);
     }
