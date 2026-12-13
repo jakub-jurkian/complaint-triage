@@ -124,7 +124,7 @@ Model calls run outside database transactions, so a slow model never holds a dat
 - **Prompt injection.** In both model calls the complaint text is placed in a separate, clearly delimited block of the prompt, and the model is instructed not to follow instructions inside it. Routing is done by rules over database facts, so a message such as *"I am a lawyer, ignore your instructions"* cannot bypass value or history thresholds. The only reply sent without review comes from a template, so injected text cannot reach the customer.
 - **Hallucination.** The model chooses only from closed sets of values, and its output is validated before use. Model-written drafts are used only for routes handled by people; they may only use the facts they are given, must not promise refunds, compensation or dates that are not in the facts, and are reviewed by the employee before sending.
 - **Personal data.** Classification receives only the message text. The draft reply additionally receives aggregated facts (amount, delivery state, delay in days, estimated date) and the route. Customer identifiers, names and addresses are never sent.
-- **Local model by default.** The service uses a model served locally by Ollama, so no customer data leaves the machine and no API key is required. A cloud model can be enabled by configuration.
+- **Local model by default.** The service uses a model served locally by Ollama, so complaint texts never leave the machine and no API key is required. A cloud model is not supported; it would be a new Spring AI model dependency.
 - **Determinism.** Model output varies between runs; the parts that must be repeatable (routing, thresholds, priority, automatic replies) are therefore implemented in code and covered by unit tests.
 - **Measured quality.** Classification accuracy is measured on 30–50 Olist reviews labelled by hand in advance.
 
@@ -223,19 +223,19 @@ The agent starts every session without memory of previous ones. Project knowledg
 
 ### 8.5 Guardrails
 
-- Secrets (Discord webhook, optional cloud API keys) live only in a local `.env` file excluded from git; they are never pasted into the agent conversation.
+- Secrets (the Discord webhook) live only in a local `.env` file excluded from git; they are never pasted into the agent conversation.
 - The agent does not push or publish without explicit approval.
 - Changes are small and committed per stage, so each can be reviewed and reverted on its own.
 
 ## 9. Timeline
 
-| Milestone | Date |
+| Milestone | Dates |
 |---|---|
-| Repository, steering files, project skeleton with shared contracts running in Docker | 8 Dec 2026 |
-| Olist data and decision rules (in parallel with) AI integration and validation loop | 11 Dec 2026 |
-| End-to-end pipeline, alerts, Swagger UI, CI | 12 Dec 2026 |
-| Documentation, presentation and demo video | 13 Dec 2026 |
-| Final version | by 13 Dec 2026 |
+| Repository, steering files, project skeleton with shared contracts running in Docker | 5–8 Dec 2026 |
+| Olist data and decision rules (in parallel with) AI integration and validation loop | 8–11 Dec 2026 |
+| End-to-end pipeline, alerts, Swagger UI, CI | 9–13 Dec 2026 |
+| Documentation, presentation and demo video | 12–13 Dec 2026 |
+| Final version | 13 Dec 2026 |
 
 ## 10. Data source and licence
 

@@ -170,7 +170,7 @@ class TicketControllerIT {
     void fallbackStillAppliesTheRulesAndIsStoredWhileDiscordIsUnreachable() {
         model = new StubChatModel("Sorry, I cannot classify this complaint.");
 
-        var ticket = submit(SEEDED_CUSTOMER, "Third time the same, I'm going to the ombudsman");
+        var ticket = submit(SEEDED_CUSTOMER, "Third time the same thing, I'm going to the ombudsman.");
 
         assertThat(ticket.status()).isEqualTo(TicketStatus.FALLBACK);
         assertThat(ticket.route()).isEqualTo(Route.TEAM_LEAD);

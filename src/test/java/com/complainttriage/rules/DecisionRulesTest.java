@@ -218,7 +218,8 @@ class DecisionRulesTest {
             var decision = RULES.decide(triage(DELIVERY, LOW), facts(ORDINARY, false, 8, 0));
 
             assertThat(decision.priority()).isEqualTo(HIGH);
-            assertThat(decision.justification()).contains("Priority HIGH", "8 days late");
+            assertThat(decision.justification())
+                    .isEqualTo("Agent: the delivery is 8 days late. Priority HIGH: late by more than 7 days.");
         }
 
         @Test

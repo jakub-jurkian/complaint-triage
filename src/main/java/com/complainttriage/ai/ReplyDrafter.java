@@ -1,5 +1,8 @@
 package com.complainttriage.ai;
 
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Component;
 
@@ -30,6 +33,9 @@ public class ReplyDrafter {
               or placeholders.
             """;
 
+    /** Written out, so that the model does not copy an ISO date into the reply. */
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH);
+
     private final ChatClient chatClient;
 
     public ReplyDrafter(ChatClient.Builder builder) {
@@ -44,21 +50,28 @@ public class ReplyDrafter {
                 .content();
     }
 
+    /**
+     * A delivered order gets its delivery date instead of the estimated one: given only the estimated date,
+     * the model presented it as the delivery date, and given no date it guessed one.
+     */
     static String prompt(String message, OrderFacts facts, Route route, Language language) {
+        String estimatedDate = facts.delivered() ? ""
+                : "- estimated delivery date: " + DATE.format(facts.estimatedDeliveryDate()) + "\n";
         return """
                 Reply language: %s
                 Order facts:
                 - order value: %s BRL
                 - delivery: %s
-                - estimated delivery date: %s
-                The case is handled by %s.
+                %sThe case is handled by %s.
 
                 %s""".formatted(languageName(language), facts.orderValue().toPlainString(), delivery(facts),
-                facts.estimatedDeliveryDate(), handledBy(route), TriageClassifier.delimited(message));
+                estimatedDate, handledBy(route), TriageClassifier.delimited(message));
     }
 
     static String delivery(OrderFacts facts) {
-        String state = facts.delivered() ? "delivered" : "not delivered yet";
+        String state = facts.delivered()
+                ? "delivered on " + DATE.format(facts.estimatedDeliveryDate().plusDays(facts.delayDays()))
+                : "not delivered yet";
         if (facts.delayDays() > 0) {
             return state + ", late: " + facts.delayDays() + " days after the estimated delivery date";
         }
@@ -75,7 +88,7 @@ public class ReplyDrafter {
 
     private static String handledBy(Route route) {
         return switch (route) {
-            case TEAM_LEAD -> "the team lead, because the case is serious";
+            case TEAM_LEAD -> "an experienced colleague, because the case is serious";
             case SENIOR_AGENT -> "a senior support agent";
             case AGENT, AUTOMATIC_REPLY -> "a support agent";
         };

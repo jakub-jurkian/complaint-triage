@@ -27,6 +27,8 @@ You need Docker and [Ollama](https://ollama.com) on the host.
 2. Start the database and the application: `docker compose up --build`
 3. Open Swagger UI at http://localhost:8080/swagger-ui.html, expand `POST /tickets`, choose **Try it out** and pick an example from the drop-down.
 
+The first request after Ollama starts also loads the model into memory, which took up to 31 s on a CPU without a dedicated GPU, close to the 30 s read timeout. Before a demo, send one ticket for an order outside the [demo table](#demo-orders), such as `000f25f4d72195062c040b12dce9a18a`, and wait for its answer; Ollama then keeps the model loaded for 30 minutes.
+
 A local `.env` file (copy `.env.example`) is optional. It can set `DISCORD_WEBHOOK_URL` for alerts and `OLLAMA_MODEL` for another Ollama model.
 
 ### See the fallback
@@ -93,7 +95,7 @@ One order per example decision of [docs/PROJECT.md](docs/PROJECT.md), each from 
 | "Where is my parcel?" | `0005a1a1728c9d785b8e2b08b904576c` | delivered 3 days ago | agent (possible lost parcel) |
 | "A week has passed and nothing!!!" | `05095322e4f3619255e9450335966c33` | 9 days late | agent, priority `HIGH` |
 | "It arrived damaged, I want a refund" | `833aeeba583417aa644a7c311e6b5bd8` | 2,384.50 BRL | senior agent |
-| "Third time the same, I'm going to the ombudsman" | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | team lead, priority `HIGH` |
+| "Third time the same thing, I'm going to the ombudsman." | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | team lead, priority `HIGH` |
 | any message, `chaos` profile | `000e63d38ae8c00bbcb5a30573b99628` | 2 earlier complaints | fallback: team lead, alert |
 | any message, `chaos` profile | `00229e4e43f7a7e0b9dd819ad43268d3` | ordinary order in transit | fallback: agent, alert |
 
@@ -104,7 +106,7 @@ One order per example decision of [docs/PROJECT.md](docs/PROJECT.md), each from 
 | The model never chooses the route; `DecisionRules` does | Routing is repeatable and fully unit-tested, and a message cannot talk its way past the value or history thresholds |
 | Automatic replies come from templates; model drafts go only to employees | No model-written text reaches a customer unreviewed |
 | The fallback runs the same rules on the order facts | Repeated complaints and expensive orders are still escalated when the model is down |
-| Local model through Ollama | No API key, and no customer data leaves the machine |
+| Local model through Ollama | No API key, and complaint texts never leave the machine (Discord alerts carry only the ticket and order ids and the decision) |
 | Invalid output is retried at most twice; an unreachable model gets 2 attempts of at most 30 s each | An unreachable model delays a ticket by about a minute at most, then the fallback takes over |
 | Model calls run outside transactions, and alerts are sent after the commit | A slow model or Discord never holds a database connection or undoes a decision |
 | The application clock starts at 2018-04-01 | The orders are historical; on that day many of them are still in transit |
@@ -127,6 +129,8 @@ The first improvement suggested by the evaluation is to name consumer protection
 ## Materials
 
 Slides (in Polish): [PDF](docs/slides/complaint-triage.pdf), [PowerPoint](docs/slides/complaint-triage.pptx).
+
+Demo video (in Polish, 4:48): [YouTube](https://www.youtube.com/watch?v=-6aEH5yxXH8).
 
 ## Data
 

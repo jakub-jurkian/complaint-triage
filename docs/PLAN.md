@@ -6,12 +6,12 @@ Stages of the project. The agent reads this file before every session, works on 
 - **Owner:** Tomasz = data, rules, CI, slides · Jakub = AI, error handling, evaluation, video · Both = shared stage
 - Stages 2–3 (Tomasz) and 4 (Jakub) can run in parallel sessions on separate branches, because the shared contracts are defined in stage 1.
 
-| Milestone | Stages | Date |
+| Milestone | Stages | Dates (from the git history) |
 |---|---|---|
-| Setup and skeleton | 0–1 | 8 Dec 2026 |
-| Data, rules, AI | 2–4 | 11 Dec 2026 |
-| Pipeline and quality | 5–6 | 12 Dec 2026 |
-| Materials | 7 | 13 Dec 2026 |
+| Setup and skeleton | 0–1 | 5–8 Dec 2026 |
+| Data, rules, AI | 2–4 | 8–11 Dec 2026 |
+| Pipeline and quality | 5–6 | 9–13 Dec 2026 |
+| Materials | 7 | 12–13 Dec 2026 |
 | Final version | – | 13 Dec 2026 |
 
 ---
@@ -97,9 +97,9 @@ Stages of the project. The agent reads this file before every session, works on 
 
 ## Stage 6 — Quality
 
-**Owner:** Tomasz: CI · Jakub: evaluation · **Status:** in progress
+**Owner:** Tomasz: CI · Jakub: evaluation · **Status:** done
 
-- [ ] Swagger UI available and the main scenarios runnable from it with the demo order ids
+- [x] Swagger UI available and the main scenarios runnable from it with the demo order ids
 - [x] CI green on the main branch
 - [x] Optional: 30–50 Olist reviews labelled by hand (category, legal threat) before the run; classification accuracy recorded for the risks slide
 
@@ -109,7 +109,7 @@ Stages of the project. The agent reads this file before every session, works on 
 
 - [x] README: prerequisites (Docker, Ollama and the model), how to run, demo order ids for each example case, how to reset the demo data (`docker compose down -v`), how to run `llm` tests, pipeline diagram, design decisions, out-of-scope extensions, Olist licence and attribution
 - [x] Slides in the repository: problem and pipeline steps; risks and bottlenecks of AI
-- [ ] Demo video (2–3 min) on YouTube: a correct ticket end to end, then a failure with the `chaos` profile
+- [x] Demo video (2–3 min) on YouTube: a correct ticket end to end, then a failure with the `chaos` profile
 - [ ] Submission form sent with links to the repository and the video
 
 ---
@@ -177,9 +177,15 @@ Decisions taken during the project, newest last. Record each one in the same com
 | 2026-12-09 | V3 demo tickets dated 2018-03-29 and 2018-03-31 (were 03-20 and 03-27) | The seeded order was bought on 03-23 and delivered on 03-27; the old dates came before the purchase. The checksum changed: an existing local database needs `docker compose down -v` |
 | 2026-12-09 | The draft prompt names the reply language detected by the classification, states delivery as "late" or "not late", describes the route in words and forbids mentioning internal teams | Checked against `gemma3:4b` on the demo orders: asked for "the language of the complaint" it answered English messages in Polish, apologised for orders that were on time and wrote `TEAM_LEAD` into the reply |
 | 2026-12-10 | Evaluation on 40 Olist reviews (score 1–2 with a comment), drawn with a fixed seed and stratified by keyword hints (`docs/evaluation/select-reviews.py`), with 6 legal threats | Every category and enough threats to measure recall; the hints choose the sample, never the labels |
-| 2026-12-10 | Labels committed before the run; one main category, the problem wins over a refund request; Procon, a lawyer, court or a lawsuit count as a legal threat; strict and lenient accuracy (second acceptable category for 11 ambiguous reviews) | The history shows the labels were not adjusted to the results; the rule matches the example decision "damaged, I want a refund" → `DAMAGED` |
+| 2026-12-10 | Labels committed before the run; one main category, the problem wins over a refund request; Procon, a lawyer, court or a lawsuit count as a legal threat; strict and lenient accuracy (second acceptable category for 12 ambiguous reviews) | The history shows the labels were not adjusted to the results; the rule matches the example decision "damaged, I want a refund" → `DAMAGED` |
 | 2026-12-10 | Only the review message is classified, not its title | The API receives one message |
 | 2026-12-10 | The evaluation test asserts no accuracy threshold | Model output varies; a threshold would make the test flaky without telling more than the logged numbers |
 | 2026-12-10 | Result: category 38/40 strict, 39/40 lenient; legal threat 4/6, no false alarms; the prompt is not changed after the evaluation | Both misses name Procon; tuning the prompt on the same 40 reviews would inflate its own score (see `docs/evaluation/RESULTS.md`) |
 | 2026-12-12 | The demo orders of the README are OpenAPI examples of `POST /tickets`, with `201`, `400` and `404` documented | Every example decision runs from Swagger UI without copying order ids; the fallback examples say they need the `chaos` profile |
 | 2026-12-12 | Slides and the video narration are in Polish, an exception to "docs in English"; the slides are in `docs/slides/` as PowerPoint and PDF | The presentation is given in Polish; PDF opens directly on GitHub, PowerPoint stays editable |
+| 2026-12-13 | The HIGH-priority note of a late order says "late by more than 7 days" instead of repeating the delay | The agent reason already names the delay; the demo showed "the delivery is 9 days late" twice in one justification |
+| 2026-12-13 | The team-lead demo message is "Third time the same thing, I'm going to the ombudsman." (was "Third time the same, I'm going to the ombudsman") | `gemma3:4b` detected the short form as Portuguese every time, so the English demo got a Portuguese draft; four reworded variants were all detected as English. `docs/PROJECT.md` keeps the original example |
+| 2026-12-13 | No cloud model: `CLOUD_MODEL_API_KEY` removed from `.env.example`, and `docs/PROJECT.md` no longer says a cloud model can be enabled by configuration | Nothing read the variable and there is no cloud model dependency; supporting one would need a new Spring AI starter |
+| 2026-12-13 | The draft prompt gives the estimated delivery date written out in English ("23 March 2018") | Given `2018-03-29`, the model copied the ISO date into replies to customers |
+| 2026-12-13 | The draft prompt describes the team-lead route as "an experienced colleague" and gives a delivered order its delivery date instead of the estimated one | Live drafts said "The team lead is investigating", stated the estimated date as the delivery date, and with no date said "delivered today" |
+| 2026-12-13 | The demo video is 4:48, longer than the planned 2–3 min, and stays at that length | Jakub kept the recorded length when uploading |

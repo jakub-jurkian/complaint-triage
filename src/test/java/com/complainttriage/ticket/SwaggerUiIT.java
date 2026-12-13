@@ -32,7 +32,11 @@ class SwaggerUiIT {
     }
 
     @Test
-    void swaggerUiIsServed() {
+    void swaggerUiIsServedAtTheDocumentedAddress() {
+        client.get().uri("/swagger-ui.html")
+                .exchange()
+                .expectStatus().is3xxRedirection()
+                .expectHeader().valueMatches("Location", ".*/swagger-ui/index.html");
         client.get().uri("/swagger-ui/index.html").exchange().expectStatus().isOk();
     }
 
